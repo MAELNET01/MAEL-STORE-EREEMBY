@@ -1,4 +1,45 @@
 {
-  "updated_at": "2026-11-29T19:20:38.929733+00:00",
-  "products": []
+  "updated_at": "2026-11-29T19:26:01.885821+00:00",
+  "products": [
+    {
+      "name": "🔴 XTREAM MUSIC 30 dias",
+      "image": null,
+      "href": "/product/178536218890724824429131808331"
+    },
+    {
+      "name": "🔴 NETFLIX 🔴",
+      "image": null,
+      "href": "/product/17560762408293272847205230950"
+    },
+    {
+      "name": "🔞 SEXHUB",
+      "image": null,
+      "href": "/product/17672947830645757446829453511"
+    },
+    {
+      "name": "⚫ PERPLEXITY PRO",
+      "image": null,
+      "href": "/product/176168434012594014663801431916"
+    },
+    {
+      "name": "🔴 SKY+ TV 🔴",
+      "image": null,
+      "href": "/product/1756593796546834469996478201504"
+    },
+    {
+      "name": "🔵 DORAMA RAKUTEN VIKI 🔵",
+      "image": null,
+      "href": "/product/1756595904105685194261060285437"
+    },
+    {
+      "name": "🔵 PARAMOUNT PLUS 🔵",
+      "image": null,
+      "href": "/product/1756607567708143493906451"
+    },
+    {
+      "name": "🟢 PREMIERE PLAY",
+      "image": null,
+      "href": "/product/17570969087865601074179518305492"
+    }
+  ]
 }
