@@ -19,14 +19,14 @@ jobs:
           EREEMBY_API_KEY: ${{ secrets.EREEMBY_API_KEY }}
         run: |
           python3 - <<'PY'
-          import os,json,time,urllib.request,urllib.error
+          import os,json,time,re,urllib.request,urllib.error
           key=os.environ.get("EREEMBY_API_KEY","")
           if not key.startswith("private_key_"):
               raise SystemExit("Chave V1 nao configurada.")
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*args,**kwargs): return None
           opener=urllib.request.build_opener(NoRedirect())
-          allowed=set("data result customization home pages page html content code layout theme custom_html customHtml html_content htmlContent scripts css javascript js global_css global_js globalCss globalJs enabled active status is_active is_enabled custom_theme customTheme products categories product_ids category_ids products_ids categories_ids path slug route items settings components config value template customizations theme_enabled is_customized page_html pageHtml home_html homeHtml files file body".split())
+          allowed=set("data result customization home pages page html content code layout theme custom_html customHtml html_content htmlContent scripts css javascript js global_css global_js globalCss globalJs enabled active status is_active is_enabled custom_theme customTheme products categories product_ids category_ids products_ids categories_ids path slug route items settings components config value template customizations theme_enabled is_customized page_html pageHtml home_html homeHtml files file body home_products homeProducts home_categories homeCategories home_items homeItems home_data homeData homepage home_page homePage storefront sections blocks widgets layout_data page_data customizations customization_data customizationsData products_home categories_home product category product_id category_id type position pos list links elements contents homepage_data".split())
           slots=("COMPONENT_PRODUCTS_CARDS","COMPONENT_CATEGORYS_CARDS_ALL","COMPONENT_CATEGORYS_CARDS")
           def describe(value,label,depth=0):
               if depth>4:return
@@ -54,6 +54,13 @@ jobs:
                   with opener.open(req,timeout=25) as response:
                       data=json.loads(response.read(4000000))
                       print("GET "+route+": HTTP "+str(response.status))
+                      if route == "/home" and isinstance(data,dict):
+                          # Only identifier-like top-level schema names, not values or record keys.
+                          for k,v in data.items():
+                              if re.fullmatch(r"[A-Za-z_][A-Za-z_]{0,35}",k) and not re.search(r"token|secret|password|credential|key|auth|email|cpf|phone",k,re.I):
+                                  print("Home schema: "+k+" ("+type(v).__name__+")")
+                                  if k not in allowed:
+                                      describe(v,"/home."+k,1)
                       describe(data,route)
                       ok+=1
               except urllib.error.HTTPError as e:
