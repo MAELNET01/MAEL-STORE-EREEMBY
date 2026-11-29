@@ -28,12 +28,12 @@
 
 
 
-/* V7: native HTML editor slots and reference-inspired visual chrome. */
+/* V8: enabled on the normal storefront home; native checkout untouched. */
 (() => {
   "use strict";
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
-    location.pathname==="/" && new URLSearchParams(location.search).get("mael-preview")==="1";
+    location.pathname==="/";
   const findSearch=()=>document.querySelector('input[type="search"],input[placeholder*="Pesquisar" i],input[placeholder*="Buscar" i]');
   const findCatalog=()=>document.getElementById("COMPONENT_PRODUCTS_CARDS")||document.getElementById("mael-native-products");
   const findCategories=()=>document.getElementById("COMPONENT_CATEGORYS_CARDS_ALL")||document.getElementById("mael-native-categories");
