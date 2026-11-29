@@ -28,11 +28,11 @@
 
 
 
-/* V19: native header controls, card groups and route-safe styling. */
+/* V20: native product details and reference glass hero. */
 (() => {
   "use strict";
-  if (window.__maelThemeV19) return;
-  window.__maelThemeV19 = true;
+  if (window.__maelThemeV20) return;
+  window.__maelThemeV20 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -233,7 +233,9 @@
       section.addEventListener("touchstart",ev=>{touchX=ev.changedTouches[0].clientX;},{passive:true});
       section.addEventListener("touchend",ev=>{if(touchX===null)return;const dx=ev.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(dx)>45){selectSlide(active+(dx<0?1:-1));schedule();}},{passive:true});
     }
-    hero.querySelector(".glass")?.append(section);
+    const glass=hero.querySelector(".glass");
+    const cta=glass?.querySelector(":scope > .cta");
+    if(cta)glass.insertBefore(section,cta);else glass?.append(section);
     selectSlide(0);schedule();
   }
   document.addEventListener("visibilitychange",schedule);
@@ -262,7 +264,7 @@
   }
   function resetNative(){
     for(const el of nativeMarked){
-      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19)-/.test(cls))el.classList.remove(cls);
+      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19|20)-/.test(cls))el.classList.remove(cls);
     }
     nativeMarked.clear();
     delete root.dataset.maelStorePage;
@@ -348,6 +350,19 @@
         mark(main,"mael-v16-detail");
         for(const h of main.querySelectorAll("h1,h2"))if(eligible(h))mark(h,"mael-v17-detail-title");
         for(const el of main.querySelectorAll("span,strong,b,p"))if(eligible(el)&&el.children.length===0&&/^R\$\s*[\d.]+,\d{2}$/.test(el.textContent.trim()))mark(el,"mael-v16-price");
+        // Identify only existing product description and gallery hooks.
+        for(const el of main.querySelectorAll("[itemprop='description'],[data-product-description]"))if(eligible(el))mark(el,"mael-v20-description");
+        for(const el of main.querySelectorAll("[itemprop='image'],[data-product-image]")){
+          if(!eligible(el))continue;
+          const img=el.matches("img")?el:el.querySelector("img");
+          if(img)mark(img,"mael-v20-product-image");
+        }
+        // Keep form structure, validation and click handlers unchanged.
+        // Apply styles only to explicitly identified purchase controls.
+        for(const el of main.querySelectorAll("button,a[href],[role='button']")){
+          if(el.closest("dialog,[role='dialog'],[aria-modal='true'],nav,header,footer"))continue;
+          if(/^(comprar(?: agora)?|adicionar ao carrinho)$/i.test(el.textContent.trim())&&!el.matches(":disabled,[aria-disabled='true']"))mark(el,"mael-v16-buy");
+        }
       }
       return;
     }
@@ -448,7 +463,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V19 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V20 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
