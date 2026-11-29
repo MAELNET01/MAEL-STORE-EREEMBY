@@ -28,11 +28,11 @@
 
 
 
-/* V17: merge verified native images with API highlights; scoped storefront styling. */
+/* V18: native offer identification, navigation and storefront polish. */
 (() => {
   "use strict";
-  if (window.__maelThemeV17) return;
-  window.__maelThemeV17 = true;
+  if (window.__maelThemeV18) return;
+  window.__maelThemeV18 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -40,6 +40,7 @@
   const findCatalog=()=>document.getElementById("COMPONENT_PRODUCTS_CARDS")||document.getElementById("mael-native-products");
   const findCategories=()=>document.getElementById("COMPONENT_CATEGORYS_CARDS_ALL")||document.getElementById("mael-native-categories");
   function navigate(kind){
+    if(kind==="offers"){const offer=document.querySelector(".mael-v18-offer");if(offer){offer.scrollIntoView({block:"center",behavior:"auto"});return;}}
     const target=kind==="categories"?findCategories():findCatalog();
     if(target && target.getClientRects().length && (target.textContent.trim() || target.querySelector("a,img,button"))){
       target.scrollIntoView({block:"start",behavior:"auto"});return;
@@ -261,10 +262,36 @@
   }
   function resetNative(){
     for(const el of nativeMarked){
-      for(const cls of [...el.classList])if(cls.startsWith("mael-v16-")||cls.startsWith("mael-v17-"))el.classList.remove(cls);
+      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18)-/.test(cls))el.classList.remove(cls);
     }
     nativeMarked.clear();
     delete root.dataset.maelStorePage;
+  }
+  // Only label discounts when a single unambiguous current price is lower
+  // than a native explicitly crossed-out comparison price.
+  function money(el){
+    const match=el?.textContent.trim().match(/^R\$\s*([\d.]+),(\d{2})$/);
+    if(!match)return null;
+    const cents=Number(match[1].replace(/\./g,""))*100+Number(match[2]);
+    return Number.isSafeInteger(cents)&&cents>0?cents:null;
+  }
+  function markOffer(card){
+    const previous=[...card.querySelectorAll("del,s,[data-compare-price]")].map(money).filter(x=>x!==null);
+    const current=[...card.querySelectorAll("span,strong,b,p,[data-price]")].filter(el=>!el.children.length&&!el.closest("del,s,[data-compare-price]")).map(money).filter(x=>x!==null);
+    const old=[...new Set(previous)],now=[...new Set(current)];
+    const valid=old.length===1&&now.length===1&&old[0]>now[0];
+    if(valid)mark(card,"mael-v18-offer");else card.classList.remove("mael-v18-offer");
+    for(const el of card.querySelectorAll("del,s,[data-compare-price]"))if(money(el)!==null)mark(el,"mael-v18-old-price");
+  }
+  function updateOfferNav(){
+    const nav=document.querySelector("#mael-preview-home .mael-nav");
+    if(!nav)return;
+    const has=!!document.querySelector(".mael-v18-offer");
+    let button=nav.querySelector("[data-go='offers']");
+    if(has&&!button){
+      button=document.createElement("button");button.type="button";button.dataset.go="offers";button.textContent="Ofertas";
+      nav.append(button);
+    }else if(!has&&button)button.remove();
   }
   function classifyRoute(){
     const path=location.pathname.replace(/\/+$/,"")||"/";
@@ -329,6 +356,7 @@
       mark(img,"mael-v16-card-image");
       for(const h of card.querySelectorAll("h2,h3,h4,[data-product-name]"))mark(h,"mael-v16-card-title");
       if(type==="product"){
+        markOffer(card);
         for(const el of card.querySelectorAll("span,strong,b,p")){
           if(el.children.length===0&&/^R\$\s*[\d.]+,\d{2}$/.test(el.textContent.trim()))mark(el,"mael-v16-price");
         }
@@ -356,7 +384,7 @@
     updateNativeSections();
     const mount=document.getElementById("mael-hero-mount");
     const nativeHome=document.querySelector(".sc-bce61202-0.eqzQsx")||document.querySelector(".sc-bce61202-0");
-    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);else if(!mount&&nativeHome&&!nativeHome.contains(hero))nativeHome.prepend(hero);updateCoverflow(hero);return;}
+    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);else if(!mount&&nativeHome&&!nativeHome.contains(hero))nativeHome.prepend(hero);updateCoverflow(hero);updateOfferNav();return;}
     if(mounts>=8)return;
     const main=document.querySelector("main,[role='main']");
     const footer=document.querySelector("footer,[role='contentinfo']");
@@ -371,6 +399,7 @@
     else return;
     mounts++;
     updateCoverflow(hero);
+    updateOfferNav();
   }
   function start(){
     if(location.hostname!=="88u23u8ifj.erbystores.com")return;
@@ -394,7 +423,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V17 | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V18 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
