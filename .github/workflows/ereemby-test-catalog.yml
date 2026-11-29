@@ -25,7 +25,7 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           python3 - <<'PY'
-          import os, json, time, urllib.request, urllib.error, urllib.parse, sys
+          import os, json, time, urllib.request, urllib.error, urllib.parse, sys, re, unicodedata
           key = os.environ.get("EREEMBY_API_KEY", "")
           if not key.startswith("private_key_"):
               sys.exit("Secret ausente ou formato diferente de uma chave V1.")
@@ -41,6 +41,17 @@ jobs:
                       raw = r.read()
                       return json.loads(raw) if raw else {}
               except urllib.error.HTTPError as e:
+                  # Public Actions logs: never print raw API responses or credentials.
+                  try:
+                      body = json.loads(e.read(8192))
+                      raw = json.dumps(body, ensure_ascii=False).lower()
+                      raw = "".join(ch for ch in unicodedata.normalize("NFKD", raw) if not unicodedata.combining(ch))
+                      fields = ["name", "nome", "slug", "is_private", "privado", "category_id", "categoria", "pos", "icon", "banner", "parent_category", "price", "status", "automatic", "stock", "quantity", "description", "type", "min", "max", "permission", "permissao"]
+                      reasons = ["required", "obrigatorio", "invalid", "invalido", "already exists", "ja existe", "duplicate", "duplicado", "too long", "length", "caracteres", "boolean", "string", "integer", "not allowed", "nao permitido", "forbidden", "limit", "limite", "permission", "permissao", "unique", "format", "formato"]
+                      hits = [v for v in fields + reasons if re.search(r"(?<![a-z0-9_])" + re.escape(v) + r"(?![a-z0-9_])", raw)]
+                      print("Diagnostico seguro (termos reconhecidos): " + (", ".join(hits) or "nenhum termo de validacao reconhecido"))
+                  except Exception:
+                      print("Resposta de erro sem JSON utilizavel.")
                   sys.exit(f"{method} {path.split('?')[0]}: HTTP {e.code}. Nenhuma repetição automática de escrita.")
               except (urllib.error.URLError, TimeoutError, ValueError):
                   sys.exit("Resposta inesperada ou falha de conexão. Confira o painel antes de repetir.")
@@ -55,23 +66,29 @@ jobs:
           if os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
               sys.exit("Não reexecute uma escrita. Confira o painel para evitar duplicações.")
           count = 1 if mode == "criar-1" else 20
-          slug = "mael-teste-" + os.environ["GITHUB_RUN_ID"]
-          category = api("POST", "/categories", {"name": "TESTE MAEL - " + os.environ["GITHUB_RUN_ID"], "slug": slug, "is_private": True})
-          cid = category.get("id") if isinstance(category, dict) else None
-          if not cid:
-              # Some responses omit the ID; search documented catalog pages.
+          run_id = os.environ["GITHUB_RUN_ID"]
+          category_name = "Teste MAEL " + run_id[-6:]
+          def find_category():
+              matches = []
               for page in range(1, 51):
                   result = api("GET", "/product/catalog?type=category&page=" + str(page))
-                  matches = [c for c in result.get("categories", []) if c.get("slug") == slug]
-                  if len(matches) == 1:
-                      cid = matches[0].get("id")
-                      break
-                  if page >= result.get("pagination", {}).get("total_pages", 1): break
+                  matches.extend(c for c in result.get("categories", []) if c.get("name") == category_name)
+                  if page >= result.get("pagination", {}).get("total_pages", 1): return matches
+              sys.exit("Catalogo excedeu o limite de paginas da verificacao. Nenhum novo cadastro.")
+          if find_category():
+              sys.exit("Categoria de teste ja existente. Confira o painel antes de criar novamente.")
+          # V1 requires only name; keep privacy explicitly enabled and let server generate slug.
+          category = api("POST", "/categories", {"name": category_name, "is_private": True})
+          cid = category.get("id") if isinstance(category, dict) else None
+          if not cid:
+              matches = find_category()
+              if len(matches) == 1: cid = matches[0].get("id")
           if not cid: sys.exit("Categoria criada, mas ID não localizado. Confira o painel antes de repetir.")
+          print("Categoria de teste criada. Privacidade solicitada; catalogo V1 pode omitir esse campo.")
           names = ["Streaming", "Aplicativo", "Ferramenta IA", "Licença digital", "Recarga", "Internet", "Produtividade", "Design", "Curso digital", "Segurança digital"]
           for i in range(count):
-              name = f"[TESTE] {names[i % len(names)]} {i+1:02d}"
-              result = api("POST", "/product", {"name": name, "price": round(9.90 + i*2, 2), "compare_price": round(19.90 + i*2, 2), "description": "<p>Produto fictício para teste de layout. Não comprar.</p>", "category_id": str(cid), "slug": slug+"-"+str(i+1), "type": "series", "min": 1, "max": 1, "status": False, "featured": i < 4, "automatic": False, "stock": [], "quantity": 0, "hide_when_out_of_stock": True})
+              name = f"[TESTE] {names[i % len(names)]} {i+1:02d} - {run_id[-6:]}"
+              result = api("POST", "/product", {"name": name, "price": round(9.90 + i*2, 2), "compare_price": round(19.90 + i*2, 2), "description": "<p>Produto fictício para teste de layout. Não comprar.</p>", "category_id": str(cid), "type": "series", "min": 1, "max": 1, "status": False, "featured": i < 4, "automatic": False, "stock": [], "quantity": 0, "hide_when_out_of_stock": True})
               pid = result.get("id") if isinstance(result, dict) else None
               if not pid: sys.exit("Cadastro retornou sem ID. Confira o painel antes de repetir.")
               p = api("GET", "/product/" + urllib.parse.quote(str(pid), safe=""))
