@@ -24,6 +24,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os,json,time,urllib.request,urllib.error,urllib.parse,re,datetime
+          from collections import Counter
           key=os.environ.get("EREEMBY_API_KEY","")
           if not key: raise SystemExit("Secret ausente.")
           class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -48,30 +49,47 @@ jobs:
           print("Categorias Home:",len(cats),"IDs:",len(home_ids),"slugs:",len(home_slugs),"nomes:",len(home_names))
           if not (home_ids or home_slugs or home_names): raise SystemExit("Nao foi possivel identificar categorias da Home com seguranca.")
           candidates={}
+          counts=Counter()
+          def safe_image(value):
+              if not isinstance(value,str) or not value.strip():return None
+              raw=value.strip()
+              if raw.startswith("//"):raw="https:"+raw
+              elif raw.startswith("/"):raw="https://88u23u8ifj.erbystores.com"+raw
+              try:u=urllib.parse.urlsplit(raw)
+              except ValueError:return None
+              if u.scheme!="https" or not u.hostname or u.username or u.password or u.query or u.fragment or key in raw:return None
+              return raw
           for page in range(1,51):
               data=get("/product/catalog?type=all&page="+str(page))
               if not isinstance(data.get("categories"),list): raise SystemExit("Catalogo inesperado.")
               for cat in data["categories"]:
                   if not isinstance(cat,dict):continue
-                  if not (str(cat.get("id")) in home_ids or cat.get("slug") in home_slugs or cat.get("name") in home_names):continue
-                  if cat.get("is_private") is True or cat.get("private") is True or cat.get("status") is False:continue
-                  if "teste" in str(cat.get("slug","")).lower():continue
+                  counts["categorias_catalogo"]+=1
+                  if not (str(cat.get("id")) in home_ids or cat.get("slug") in home_slugs or cat.get("name") in home_names):counts["categoria_fora_home"]+=1;continue
+                  if cat.get("is_private") is True or cat.get("private") is True or cat.get("status") is False:counts["categoria_oculta"]+=1;continue
+                  if "teste" in str(cat.get("slug","")).lower():counts["categoria_teste"]+=1;continue
                   for p in cat.get("products") or []:
-                      if not isinstance(p,dict) or p.get("status") is not True:continue
-                      name=p.get("name");slug=p.get("slug");image=p.get("image")
-                      if not isinstance(name,str) or not name.strip() or re.search(r"\[teste\]|mael-teste",name,re.I):continue
-                      if not isinstance(slug,str) or not slug.strip() or "teste" in slug.lower():continue
-                      if not isinstance(image,str):continue
-                      url=urllib.parse.urlsplit(image)
-                      if url.scheme!="https" or not url.hostname or url.username or url.password or url.query or url.fragment:continue
-                      if key in name or key in image or key in slug:continue
-                      if p.get("is_private") is True or p.get("private") is True:continue
-                      candidates[slug]=(p.get("featured") is True,{"name":name.strip()[:160],"image":image,"href":"/product/"+urllib.parse.quote(slug,safe="")})
+                      if not isinstance(p,dict):continue
+                      counts["produtos_lidos"]+=1
+                      if p.get("status") is not True:counts["inativo"]+=1;continue
+                      name=p.get("name");slug=p.get("slug");pid=p.get("id")
+                      if not isinstance(name,str) or not name.strip() or re.search(r"\[teste\]|mael-teste",name,re.I):counts["nome_teste_ou_ausente"]+=1;continue
+                      if "teste" in str(slug or "").lower():counts["slug_teste"]+=1;continue
+                      if not isinstance(pid,(str,int)) or not re.fullmatch(r"[0-9]{5,40}",str(pid)):counts["id_invalido"]+=1;continue
+                      if p.get("is_private") is True or p.get("private") is True:counts["produto_oculto"]+=1;continue
+                      if key in name or key in str(pid):continue
+                      image=safe_image(p.get("image"))
+                      if not image:
+                          counts["sem_imagem_publica"]+=1
+                          counts["tipo_imagem_"+type(p.get("image")).__name__]+=1
+                      else:counts["imagem_publica"]+=1
+                      candidates[str(pid)]=(p.get("featured") is True,{"name":name.strip()[:160],"image":image,"href":"/product/"+urllib.parse.quote(str(pid),safe="")})
               total=data.get("pagination",{}).get("total_pages")
               if type(total) is not int:raise SystemExit("Paginacao inesperada.")
               if page>=total:break
           else:raise SystemExit("Limite de paginas.")
-          products=[x[1] for x in sorted(candidates.values(),key=lambda x:not x[0])[:8]]
+          products=[x[1] for x in sorted(candidates.values(),key=lambda x:(not bool(x[1]["image"]),not x[0]))[:8]]
+          print("Contagem por filtro:",dict(counts))
           print("Produtos elegiveis:",len(candidates),"slides:",len(products))
           with open("carousel-products.json","w",encoding="utf-8") as f:
               json.dump({"updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"products":products},f,ensure_ascii=False,indent=2)
