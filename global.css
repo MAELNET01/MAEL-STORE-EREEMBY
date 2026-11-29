@@ -10,10 +10,10 @@
 
 /* V3: reference-inspired home, opt-in; no changes outside preview. */
 html[data-mael-preview="1"] body{background:#f8fafc!important}
-html[data-mael-preview="1"] :is(header,[role="banner"]){background:#fff!important;color:#0b1728!important;border-color:#dce8f2!important}
-html[data-mael-preview="1"] :is(header,[role="banner"]) :is(a,button,input,span){color:#0b1728!important}
-html[data-mael-preview="1"] :is(header,[role="banner"]) button{background:#e8f4fb!important;border-color:#dce8f2!important}
-html[data-mael-preview="1"] :is(header,[role="banner"]) input{background:#f8fafc!important;border-color:#dce8f2!important}
+
+
+
+
 #mael-reference-strip{display:flex;justify-content:space-around;gap:22px;padding:8px 16px;background:linear-gradient(135deg,#07131e,#0b1d2e,#08232a);color:#fff;font:600 11px system-ui;overflow-x:auto;white-space:nowrap}
 #mael-reference-strip b{color:#38bdf8;margin-right:5px}
 #mael-preview-home,#mael-preview-home *{box-sizing:border-box}
@@ -95,3 +95,10 @@ html[data-mael-preview="1"] :is(main,[role="main"]) :is(a[href*="/product/"],a[h
 }
 html[data-mael-preview="1"] :is(main,[role="main"]) :is(a[href*="/product/"],a[href*="/products/"],a[href*="/produto/"]) img { border-radius: 12px; }
 @media(prefers-reduced-motion:reduce){html[data-mael-preview="1"] :is(main,[role="main"]) a{transition:none;}}
+
+/* V6: only the added visual shell; leave native header colors and catalog intact. */
+#mael-preview-home .hero{min-height:300px;display:grid;align-items:center;padding:36px 16px}
+#mael-preview-home .glass{width:min(820px,100%);padding:34px 24px}
+#mael-preview-home .subtitle{margin-bottom:18px}
+#mael-preview-home #mael-reference-strip{margin:0}
+@media(max-width:700px){#mael-preview-home .hero{min-height:250px;padding:20px 12px}#mael-preview-home .glass{padding:24px 16px}}
