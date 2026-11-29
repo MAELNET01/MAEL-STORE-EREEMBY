@@ -106,3 +106,21 @@ html[data-mael-store-page] .mael-v16-header a:focus-visible{outline:2px solid #3
 #mael-preview-home .mael-nav button[data-go="offers"]{color:#047857;background:#ecfdf5}
 #mael-preview-home .mael-nav button{white-space:nowrap;flex-shrink:0}
 @media(max-width:600px){#mael-preview-home .mael-nav{justify-content:flex-start;scrollbar-width:thin}html[data-mael-store-page] .mael-v16-search{min-width:0;max-width:100%}}
+
+/* V19 — retain native header controls and their event listeners. */
+html[data-mael-store-page] .mael-v19-logo{display:inline-flex;align-items:center;max-width:100%;border-radius:8px}
+html[data-mael-store-page] .mael-v19-logo img{max-width:100%;object-fit:contain}
+html[data-mael-store-page] .mael-v19-header-action{box-sizing:border-box;color:#0b1728!important;border-radius:10px!important;transition:background .18s,color .18s}
+html[data-mael-store-page] .mael-v19-header-action:hover{background:#e8f4fb!important;color:#0369a1!important}
+html[data-mael-store-page] .mael-v19-header-link{color:#475e73!important;font-weight:650;border-radius:8px}
+html[data-mael-store-page] .mael-v19-header-link:hover{color:#0369a1!important}
+html[data-mael-store-page] .mael-v19-header-link[aria-current="page"]{color:#0369a1!important;background:#e8f4fb}
+html[data-mael-store-page] .mael-v19-header-nav{max-width:100%;min-width:0}
+html[data-mael-store-page] .mael-v19-semantic-card{box-sizing:border-box}
+html[data-mael-store-page] .mael-v16-product-grid{align-items:stretch}
+html[data-mael-store-page] .mael-v16-card-title{letter-spacing:-.012em}
+html[data-mael-store-page] .mael-v16-buy:hover:not(:disabled):not([aria-disabled="true"]){filter:brightness(1.07)}
+html[data-mael-store-page] .mael-v16-footer{border-top:1px solid #203a4c}
+html[data-mael-store-page] .mael-v16-footer a:hover{color:#7dd3fc!important}
+@media(max-width:600px){html[data-mael-store-page] .mael-v19-header-action{min-width:32px;min-height:32px}html[data-mael-store-page] .mael-v19-header-nav{scrollbar-width:thin}}
+@media(prefers-reduced-motion:reduce){html[data-mael-store-page] .mael-v19-header-action{transition:none}}
