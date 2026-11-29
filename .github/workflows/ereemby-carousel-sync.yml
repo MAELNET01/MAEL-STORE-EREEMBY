@@ -88,7 +88,32 @@ jobs:
               if type(total) is not int:raise SystemExit("Paginacao inesperada.")
               if page>=total:break
           else:raise SystemExit("Limite de paginas.")
+          # Consult the documented per-product endpoint when the catalog omits images.
+          # Only the explicit public image field is copied; never export full detail records.
+          ordered=sorted(candidates.items(),key=lambda item:(not item[1][0],not bool(item[1][1]["image"])))
+          available=sum(bool(record["image"]) for _,record in candidates.values())
+          for pid,(featured,record) in ordered[:30]:
+              if available>=8:break
+              if record["image"]:continue
+              detail=get("/product/"+urllib.parse.quote(pid,safe=""))
+              counts["detalhes_consultados"]+=1
+              if not isinstance(detail,dict) or str(detail.get("id"))!=pid:
+                  counts["detalhe_id_invalido"]+=1
+                  continue
+              if detail.get("status") is not True or detail.get("is_private") is True or detail.get("private") is True:
+                  candidates.pop(pid,None)
+                  counts["detalhe_inativo_ou_oculto"]+=1
+                  continue
+              image=safe_image(detail.get("image"))
+              if image:
+                  record["image"]=image
+                  available+=1
+                  counts["imagem_recuperada_detalhe"]+=1
+              else:
+                  counts["detalhe_sem_imagem_publica"]+=1
+                  counts["tipo_detalhe_imagem_"+type(detail.get("image")).__name__]+=1
           products=[x[1] for x in sorted(candidates.values(),key=lambda x:(not bool(x[1]["image"]),not x[0]))[:8]]
+          print("Slides com imagem real:",sum(bool(p["image"]) for p in products))
           print("Contagem por filtro:",dict(counts))
           print("Produtos elegiveis:",len(candidates),"slides:",len(products))
           with open("carousel-products.json","w",encoding="utf-8") as f:
