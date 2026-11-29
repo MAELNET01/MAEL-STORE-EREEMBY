@@ -1,0 +1,58 @@
+name: Ereemby - Diagnostico visual publico
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/storefront-dom-inspect.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Instalar navegador
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Inspecionar vitrine publica
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const origin='https://88u23u8ifj.erbystores.com';
+            const page=await browser.newPage();
+            page.on('pageerror',e=>console.log('JavaScript error:',String(e.message).slice(0,250)));
+            for(const route of ['/', '/category', '/categories']){
+              try{
+                const response=await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:45000});
+                await page.waitForTimeout(6500);
+                const result=await page.evaluate(()=>{
+                  const links=[...document.querySelectorAll('a[href]')].map(a=>{
+                    try{return new URL(a.href,location.origin)}catch{return null}
+                  }).filter(u=>u&&u.origin===location.origin);
+                  const groups={};
+                  for(const u of links){const key=u.pathname.split('/').filter(Boolean)[0]||'/';groups[key]=(groups[key]||0)+1}
+                  return {
+                    path:location.pathname,
+                    themeV12:!!window.__maelThemeV12,
+                    css:getComputedStyle(document.documentElement).getPropertyValue('--mael-theme-test').trim(),
+                    hero:!!document.getElementById('mael-preview-home'),
+                    carousel:document.querySelectorAll('.mael-cover-card').length,
+                    oldHome:!!document.querySelector('.sc-bce61202-0'),
+                    nativeSlots:[...document.querySelectorAll('[id^="COMPONENT_"]')].map(e=>({id:e.id,children:e.children.length})),
+                    productLinks:links.filter(u=>/^\/(product|produto|products|produtos)\//i.test(u.pathname)).length,
+                    routeGroups:groups,
+                    imageCount:document.querySelectorAll('img').length,
+                    disabledLabel:/desativado|exclusão em 30 dias/i.test(document.body.innerText),
+                    scripts:[...document.scripts].map(s=>s.src).filter(s=>s.includes('maelnet01.github.io')).map(s=>new URL(s).pathname+new URL(s).search)
+                  };
+                });
+                console.log(JSON.stringify({route,http:response?.status(),...result}));
+              }catch(e){console.log(route+' falhou: '+String(e.message).slice(0,250))}
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
