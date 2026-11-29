@@ -28,11 +28,11 @@
 
 
 
-/* V9: normal home, native catalog slots, no artificial product records. */
+/* V10: native home mount discovered in previous store code. */
 (() => {
   "use strict";
-  if (window.__maelThemeV9) return;
-  window.__maelThemeV9 = true;
+  if (window.__maelThemeV10) return;
+  window.__maelThemeV10 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -44,7 +44,14 @@
     if(target && target.getClientRects().length && (target.textContent.trim() || target.querySelector("a,img,button"))){
       target.scrollIntoView({block:"start",behavior:"auto"});return;
     }
-    const search=findSearch();if(search){search.scrollIntoView({block:"center"});search.focus();}
+    // Old working storefront used /category for the native catalog.
+    // Prefer a native link on the current store, then the same-origin legacy route.
+    const nativeLink=[...document.querySelectorAll('a[href]')].find(a=>{
+      if(a.closest("#mael-preview-home"))return false;
+      try{const u=new URL(a.getAttribute("href"),location.origin);return u.origin===location.origin&&u.pathname.replace(/\/$/,"")==="/category";}catch{return false;}
+    });
+    if(nativeLink){nativeLink.click();return;}
+    location.assign("/category");
   }
   function make(){
     const el=document.createElement("section");
@@ -89,13 +96,15 @@
     root.setAttribute("data-mael-preview","1");
     updateNativeSections();
     const mount=document.getElementById("mael-hero-mount");
-    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);return;}
+    const nativeHome=document.querySelector(".sc-bce61202-0.eqzQsx")||document.querySelector(".sc-bce61202-0");
+    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);else if(!mount&&nativeHome&&!nativeHome.contains(hero))nativeHome.prepend(hero);return;}
     if(mounts>=8)return;
     const main=document.querySelector("main,[role='main']");
     const footer=document.querySelector("footer,[role='contentinfo']");
     const header=document.querySelector("header,[role='banner']");
     hero=make();
     if(mount)mount.appendChild(hero);
+    else if(nativeHome)nativeHome.prepend(hero);
     else if(main)main.prepend(hero);
     else if(footer)footer.before(hero);
     else if(header)header.after(hero);
