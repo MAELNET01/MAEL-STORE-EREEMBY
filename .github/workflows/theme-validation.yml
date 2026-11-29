@@ -1,0 +1,36 @@
+name: Validar tema MAEL
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['global.js', 'global.css', '.github/workflows/theme-validation.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar sintaxe JavaScript
+        run: node --check global.js
+      - name: Validar estrutura do feed
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,urllib.parse
+          p=pathlib.Path("carousel-products.json")
+          if p.exists():
+              d=json.loads(p.read_text())
+              assert isinstance(d["products"],list) and len(d["products"])<=8
+              for x in d["products"]:
+                  assert set(x)=={"name","image","href"}
+                  assert isinstance(x["name"],str) and x["name"].strip()
+                  assert x["href"].startswith("/product/") and x["href"].count("/")==2
+                  if x["image"]:
+                      u=urllib.parse.urlsplit(x["image"])
+                      assert u.scheme=="https" and u.hostname and not u.username and not u.password
+              print("Feed valido:",len(d["products"]),"produtos")
+          PY
+      - name: Validar CSS
+        run: |
+          npm install --no-save --ignore-scripts postcss
+          node -e "require('postcss').parse(require('fs').readFileSync('global.css','utf8')); console.log('CSS valido')"
