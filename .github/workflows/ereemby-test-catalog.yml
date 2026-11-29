@@ -86,17 +86,24 @@ jobs:
           count = 1 if mode == "criar-1" else 20
           run_id = os.environ["GITHUB_RUN_ID"]
           category_name = "Teste MAEL " + run_id[-6:]
-          def find_category(first_page=None):
+          positions = []
+          def find_category(first_page=None, collect_positions=False):
               matches = []
               for page in range(1, 51):
                   result = first_page if page == 1 and first_page is not None else api("GET", "/product/catalog?type=category&page=" + str(page))
-                  matches.extend(c for c in result.get("categories", []) if c.get("name") == category_name)
+                  categories = result.get("categories", [])
+                  if collect_positions:
+                      positions.extend(c["position"] for c in categories if type(c.get("position")) is int)
+                  matches.extend(c for c in categories if c.get("name") == category_name)
                   if page >= result.get("pagination", {}).get("total_pages", 1): return matches
               sys.exit("Catalogo excedeu o limite de paginas da verificacao. Nenhum novo cadastro.")
-          if find_category(catalog):
+          if find_category(catalog, collect_positions=True):
               sys.exit("Categoria de teste ja existente. Confira o painel antes de criar novamente.")
-          # V1 requires only name; keep privacy explicitly enabled and let server generate slug.
-          category = api("POST", "/categories", {"name": category_name, "is_private": True})
+          # The live API requires pos even though the documentation marks it optional.
+          # Append the test category after the existing categories without reordering them.
+          pos = max([0] + positions) + 1
+          print(f"Criando categoria privada de teste com pos={pos}", flush=True)
+          category = api("POST", "/categories", {"name": category_name, "slug": "mael-teste-" + run_id, "pos": pos, "is_private": True})
           cid = category.get("id") if isinstance(category, dict) else None
           if not cid:
               matches = find_category()
@@ -110,8 +117,8 @@ jobs:
               pid = result.get("id") if isinstance(result, dict) else None
               if not pid: sys.exit("Cadastro retornou sem ID. Confira o painel antes de repetir.")
               p = api("GET", "/product/" + urllib.parse.quote(str(pid), safe=""))
-              if p.get("status") is not False or p.get("automatic") is not False:
-                  sys.exit("Visibilidade ou entrega não confirmada como desativada. Confira o painel.")
+              if p.get("status") is not False or p.get("automatic") is not False or p.get("stock") != 0:
+                  sys.exit("Visibilidade, entrega desativada ou estoque zero não confirmados. Confira o painel.")
               print(f"Produto {i+1}/{count}: criado, oculto e sem entrega automática.")
           print("Cadastro concluído. Nenhum estoque real, pagamento ou publicação foi configurado.")
           PY
