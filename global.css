@@ -32,3 +32,24 @@ html[data-mael-preview="1"] :is(#mael-native-products,#mael-native-categories) >
 html[data-mael-preview="1"] :is(#mael-native-products,#mael-native-categories):not(:has(.mael-section-title)):has(> [id^="COMPONENT_"]:empty){padding-block:0}
 html[data-mael-preview="1"] :is(#mael-native-products,#mael-native-categories) img{border-radius:12px}
 @media(max-width:700px){#mael-preview-home .mael-info{font-size:10px;gap:12px}#mael-preview-home .hero{min-height:240px}#mael-preview-home .mael-nav{justify-content:flex-start}}
+
+/* V11 — native-product coverflow, reference geometry. */
+#mael-coverflow{position:relative;width:100%;max-width:780px;margin:22px auto 0;isolation:isolate;touch-action:pan-y}
+#mael-coverflow .mael-cover-stage{position:relative;height:324px;display:flex;align-items:center;justify-content:center;perspective:1000px;overflow:hidden;background:radial-gradient(ellipse at center,#38bdf82a,#10b98116 42%,transparent 75%)}
+#mael-coverflow .mael-cover-card{position:absolute;width:210px;height:308px;border:1px solid #ffffffa6;border-radius:16px;overflow:hidden;background:white;color:#0b1728;box-shadow:0 16px 32px -10px #081c2e57;transform:translateX(var(--cf-x,0%)) scale(var(--cf-scale,1)) rotateY(var(--cf-y,0deg));transition:transform .48s cubic-bezier(.22,.68,.24,1),opacity .4s;opacity:.94;will-change:transform}
+#mael-coverflow .mael-cover-card[data-active=true]{border-color:#38bdf8;box-shadow:0 22px 48px -10px #081c2e6b,0 0 26px #38bdf847;opacity:1}
+#mael-coverflow .mael-cover-card[data-distance="2"]{opacity:.84}
+#mael-coverflow .mael-cover-card[data-distance="3"]{opacity:0;visibility:hidden;pointer-events:none}
+#mael-coverflow .mael-cover-card a{display:flex;flex-direction:column;height:100%;text-decoration:none;color:#0b1728;text-align:left}
+#mael-coverflow .mael-cover-card img{width:100%;flex:1;min-height:0;object-fit:cover;background:#d5dce3;display:block}
+#mael-coverflow .mael-cover-body{padding:12px;border-top:1px solid #dce8f2;flex-shrink:0;background:#fff}
+#mael-coverflow .mael-cover-body h3{font:700 13px/1.35 Poppins,system-ui,sans-serif;margin:0 0 5px;color:#0b1728;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mael-coverflow .mael-cover-body strong{display:block;font:800 16px/1.25 system-ui;color:#047857;margin-bottom:6px}
+#mael-coverflow .mael-cover-cta{display:block;text-align:center;padding:7px 10px;border-radius:8px;background:linear-gradient(90deg,#0369a1,#0f766e,#15803d);color:#fff;font-size:11px;font-weight:700}
+#mael-coverflow .mael-cover-arrow{position:absolute;top:calc(50% - 23px);z-index:40;width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid #38bdf84d;background:#fff;color:#0b1728;border-radius:50%;font-size:27px;line-height:1;box-shadow:0 5px 20px #081c2e55}
+#mael-coverflow .mael-cover-arrow.left{left:2px}#mael-coverflow .mael-cover-arrow.right{right:2px}
+#mael-coverflow .mael-cover-dots{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px}
+#mael-coverflow .mael-cover-dot{padding:0;width:10px;height:10px;border-radius:20px;background:#ffffff59;border:1px solid #ffffff40;transition:width .2s,background .2s}
+#mael-coverflow .mael-cover-dot[aria-current=true]{width:28px;background:linear-gradient(90deg,#38bdf8,#34d399);border-color:#38bdf8}
+@media(max-width:700px){#mael-coverflow .mael-cover-stage{height:286px}#mael-coverflow .mael-cover-card{width:186px;height:272px}#mael-coverflow .mael-cover-card[data-distance="2"]{visibility:hidden;pointer-events:none}#mael-coverflow .mael-cover-arrow{width:34px;height:34px}#mael-preview-home .glass:has(#mael-coverflow){padding:20px 8px}}
+@media(prefers-reduced-motion:reduce){#mael-coverflow .mael-cover-card,#mael-coverflow .mael-cover-dot{transition:none}}
