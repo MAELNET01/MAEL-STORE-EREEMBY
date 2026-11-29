@@ -17,7 +17,7 @@ concurrency:
 jobs:
   catalog:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - name: Validar e cadastrar
         env:
@@ -25,13 +25,14 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           python3 - <<'PY'
-          import os, json, time, urllib.request, urllib.error, urllib.parse, sys, re, unicodedata
+          import os, json, time, urllib.request, urllib.error, urllib.parse, sys, re, unicodedata, email.utils
           key = os.environ.get("EREEMBY_API_KEY", "")
           if not key.startswith("private_key_"):
               sys.exit("Secret ausente ou formato diferente de uma chave V1.")
           base = "https://api.ereemby.app/api/v1"
-          def api(method, path, data=None):
-              time.sleep(0.65)
+          def api(method, path, data=None, attempt=0):
+              # Conservative pacing: never more than one request per two seconds.
+              time.sleep(2.0)
               req = urllib.request.Request(base + path, data=None if data is None else json.dumps(data).encode(), method=method, headers={"x-api-key": key, "Content-Type": "application/json", "Accept": "application/json"})
               # Do not forward credentials across redirects.
               class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -41,6 +42,23 @@ jobs:
                       raw = r.read()
                       return json.loads(raw) if raw else {}
               except urllib.error.HTTPError as e:
+                  if e.code == 429 and method == "GET" and attempt < 4:
+                      retry = e.headers.get("Retry-After", "")
+                      delay = 10 * (2 ** attempt)
+                      try:
+                          server_delay = float(retry)
+                      except ValueError:
+                          try:
+                              server_delay = email.utils.parsedate_to_datetime(retry).timestamp() - time.time()
+                          except (ValueError, TypeError, OverflowError):
+                              server_delay = 0
+                      delay = max(delay, server_delay)
+                      if delay > 120:
+                          sys.exit("API solicitou pausa superior a 120s. Encerrado sem repetir operacoes de escrita.")
+                      e.close()
+                      print(f"HTTP 429 em GET. Aguardando {delay:.0f}s antes da tentativa {attempt+2}/5.", flush=True)
+                      time.sleep(delay)
+                      return api(method, path, data, attempt+1)
                   # Public Actions logs: never print raw API responses or credentials.
                   try:
                       body = json.loads(e.read(8192))
@@ -68,14 +86,14 @@ jobs:
           count = 1 if mode == "criar-1" else 20
           run_id = os.environ["GITHUB_RUN_ID"]
           category_name = "Teste MAEL " + run_id[-6:]
-          def find_category():
+          def find_category(first_page=None):
               matches = []
               for page in range(1, 51):
-                  result = api("GET", "/product/catalog?type=category&page=" + str(page))
+                  result = first_page if page == 1 and first_page is not None else api("GET", "/product/catalog?type=category&page=" + str(page))
                   matches.extend(c for c in result.get("categories", []) if c.get("name") == category_name)
                   if page >= result.get("pagination", {}).get("total_pages", 1): return matches
               sys.exit("Catalogo excedeu o limite de paginas da verificacao. Nenhum novo cadastro.")
-          if find_category():
+          if find_category(catalog):
               sys.exit("Categoria de teste ja existente. Confira o painel antes de criar novamente.")
           # V1 requires only name; keep privacy explicitly enabled and let server generate slug.
           category = api("POST", "/categories", {"name": category_name, "is_private": True})
