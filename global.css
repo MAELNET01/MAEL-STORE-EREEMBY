@@ -93,3 +93,16 @@ html[data-mael-store-page="product"] .mael-v16-detail{box-sizing:border-box;max-
 #mael-preview-home .cta:hover{filter:brightness(1.08)}
 #mael-coverflow .mael-cover-card img{object-fit:cover;object-position:center}
 @media(max-width:380px){html[data-mael-store-page] .mael-v16-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#mael-coverflow .mael-cover-card{width:160px;height:245px}#mael-coverflow .mael-cover-stage{height:259px}}
+
+/* V18: only genuine native discounts, without changing any price or purchase control. */
+html[data-mael-store-page] .mael-v18-old-price,
+html[data-mael-store-page] .mael-v18-old-price .mael-v16-price{color:#64748b!important;font-weight:500!important;text-decoration:line-through}
+html[data-mael-store-page] .mael-v18-offer{border-color:#86efac!important}
+html[data-mael-store-page] .mael-v16-header .mael-v16-search{min-height:40px;box-shadow:inset 0 1px 2px #0b172808}
+html[data-mael-store-page] .mael-v16-search:focus{outline:2px solid #38bdf8;outline-offset:2px}
+html[data-mael-store-page] .mael-v16-category-card{box-shadow:0 3px 12px #0b17280a}
+html[data-mael-store-page] .mael-v16-footer a:focus-visible,
+html[data-mael-store-page] .mael-v16-header a:focus-visible{outline:2px solid #38bdf8;outline-offset:3px}
+#mael-preview-home .mael-nav button[data-go="offers"]{color:#047857;background:#ecfdf5}
+#mael-preview-home .mael-nav button{white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){#mael-preview-home .mael-nav{justify-content:flex-start;scrollbar-width:thin}html[data-mael-store-page] .mael-v16-search{min-width:0;max-width:100%}}
