@@ -31,21 +31,47 @@
   "use strict";
   const root=document.documentElement;
   const preview=()=>location.hostname==="88u23u8ifj.erbystores.com" && location.pathname==="/" && new URLSearchParams(location.search).get("mael-preview")==="1";
-  const products=[
-    ["Ferramentas de IA","IA","✧","#0e7490"],
-    ["Licenças de aplicativos","Software","▦","#2563eb"],
-    ["Streaming digital","Streaming","▶","#7c3aed"],
-    ["Recargas de celular","Recargas","↗","#0f766e"],
-    ["Pacotes de internet","Internet","◉","#0369a1"]
-  ];
+  // Read only product links already rendered by the public storefront.
+  // Do not use the administrative API, embedded stock or any credentials here.
+  const readNative=()=>{
+    const found=new Map();
+    for(const a of document.querySelectorAll('a[href*="/product/"]')){
+      if(a.closest("#mael-preview-home,header,footer,nav,[role='dialog']")||!a.getClientRects().length)continue;
+      let u;try{u=new URL(a.getAttribute("href"),location.origin);}catch{continue;}
+      if(u.origin!==location.origin||!/^\/product\/[^/]+(?:\/[^/]+)?\/?$/.test(u.pathname))continue;
+      u.search="";u.hash="";
+      const nodes=[a,...[a.parentElement,a.parentElement?.parentElement].filter(Boolean)];
+      const card=nodes.find(n=>n.querySelector("img")&&n.querySelectorAll('a[href*="/product/"]').length<=1)||a;
+      const image=card.querySelector("img");
+      const title=card.querySelector("h2,h3,h4,[data-product-name]")?.textContent?.trim()||
+        a.getAttribute("aria-label")?.trim()||image?.getAttribute("alt")?.trim();
+      if(!title||title.length>160||/\[teste\]|teste mael/i.test(title))continue;
+      const price=card.innerText?.match(/R\$\s*[\d.]+,\d{2}/g)||[];
+      const sale=card.querySelector("s,del");
+      const original=sale?.innerText?.match(/R\$\s*[\d.]+,\d{2}/)?.[0]||"";
+      const actual=price.filter(p=>p!==original).at(-1)||"";
+      let img="";
+      try{const parsed=new URL(image?.currentSrc||image?.getAttribute("src")||"",location.origin);if(image&&(parsed.protocol==="https:"||parsed.origin===location.origin))img=parsed.href;}catch{}
+      const item={name:title,href:u.pathname,image:img,price:actual,original:actual&&original!==actual?original:""};
+      const old=found.get(u.pathname);
+      if(!old||(!old.image&&item.image)||(!old.price&&item.price))found.set(u.pathname,item);
+    }
+    return [...found.values()].slice(0,40);
+  };
+  const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let signature="";
   let stop=()=>{};
   const search=()=>{const input=document.querySelector('input[type="search"],input[placeholder*="Pesquisar produto" i],input[placeholder*="Buscar produto" i]'); if(input){input.scrollIntoView({block:"center"});input.focus();}};
-  function make(){
+  function make(items){
+    const products=items.slice(0,5);
     const e=document.createElement("section"); e.id="mael-preview-home";
-    const card=(p,slide=false)=>'<'+(slide?'div':'article')+' class="'+(slide?'slide':'product')+'"><div class="visual" style="background:radial-gradient(circle at 70% 15%,#ffffff30,transparent 60%),linear-gradient(145deg,#0b1728,'+p[3]+')"><span class="label">'+p[1]+'</span><span class="sample">PRÉVIA</span><b aria-hidden="true">'+p[2]+'</b></div><div class="body"><h3>'+p[0]+'</h3><p>Consulte o catálogo real</p><button type="button" class="buy" data-action="search">Ver catálogo →</button></div></'+(slide?'div':'article')+'>';
+    const card=(p,slide=false)=>{
+      const tag=slide?"div":"article";
+      return '<'+tag+' class="'+(slide?'slide':'product')+'"><div class="visual">'+(p.image?'<img loading="lazy" alt="" src="'+escape(p.image)+'">':'<b aria-hidden="true">✧</b>')+'</div><div class="body"><h3>'+escape(p.name)+'</h3><p class="real-price">'+(p.original?'<s>'+escape(p.original)+'</s> ':'')+escape(p.price||"Consultar preço")+'</p><a class="buy" href="'+escape(p.href)+'">Ver produto →</a></div></'+tag+'>';
+    };
     const grid=(items)=>items.map(p=>card(p)).join("");
     e.innerHTML=`
-      <div class="note">PRÉVIA DO LAYOUT — produtos, ofertas e combos ilustrativos, sem valores ou compras simuladas.</div>
+      <div class="note">PRÉVIA DO LAYOUT — catálogo público da Ereemby; compras no sistema original.</div>
       <nav class="nav" aria-label="Navegação da prévia"><button data-action="top">Início</button><button data-action="search">Loja</button><button data-go="m-offers">Ofertas & Combos</button><button data-go="m-faq">Como Funciona</button></nav>
       <section class="hero" aria-label="Destaques principais">
         <svg class="vault-art" viewBox="0 0 1400 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -61,29 +87,30 @@
           <p class="subtitle">Explore licenças, aplicativos e serviços digitais no catálogo da MAEL STORE.</p>
           <div class="actions"><button type="button" class="cta" data-action="search">Explorar catálogo →</button><button type="button" class="ghost" data-go="m-faq">Como Funciona a Entrega</button><button type="button" class="ghost" data-action="pause">Ⅱ Pausar</button></div>
           <div class="stage" tabindex="0" aria-label="Carrossel de destaques">
-            ${products.map(p=>card(p,true)).join("")}
+            ${products.map(p=>card(p,true)).join("")||'<p class="catalog-empty">Aguardando produtos ativos do catálogo nativo.</p>'}
             <button class="arrow prev" type="button" data-action="prev" aria-label="Slide anterior">‹</button><button class="arrow next" type="button" data-action="next" aria-label="Próximo slide">›</button>
           </div>
           <div class="dots">${products.map((p,i)=>'<button type="button" data-slide="'+i+'" aria-label="Destaque '+(i+1)+'"></button>').join("")}</div>
         </div>
       </section>
       <div class="wrap">
-        <section class="section" id="m-best"><div class="sectionhead"><div><div class="eyebrow">Preferidos dos clientes · exemplo</div><h2>Mais Vendidos</h2></div><button class="link" data-action="search">Ver todos os produtos →</button></div><div class="grid">${grid(products.slice(0,4))}</div></section>
-        <section class="section" id="m-offers"><div class="sectionhead"><div><div class="eyebrow">Vitrine de ofertas · exemplo</div><h2>Ofertas do Dia</h2></div><button class="link" data-action="search">Consultar catálogo →</button></div><div class="grid">${grid([products[4],products[2],products[1],products[0]])}</div></section>
+        <section class="section" id="m-best"><div class="sectionhead"><div><div class="eyebrow">Catálogo real</div><h2>Produtos em destaque</h2></div><button class="link" data-action="search">Ver todos os produtos →</button></div><div class="grid">${grid(items.slice(0,8))||'<p>Nenhum produto público localizado nesta página.</p>'}</div></section>
+        <section class="section" id="m-offers"><div class="sectionhead"><div><div class="eyebrow">Preços promocionais exibidos na loja</div><h2>Ofertas do Dia</h2></div><button class="link" data-action="search">Consultar catálogo →</button></div><div class="grid">${grid(items.filter(p=>p.original).slice(0,8))||'<p>Nenhuma oferta identificada no catálogo desta página.</p>'}</div></section>
       </div>
-      <section class="combo" id="m-combo"><div class="wrap"><div class="eyebrow">Monte seu combo · demonstração</div><h2>Combine produtos digitais em um só lugar</h2><p>Prévia do seletor visual de combos. Nenhum desconto ou pagamento é aplicado.</p><div class="combo-panel">${products.slice(0,4).map(p=>'<label><input type="checkbox"> '+p[0]+'</label>').join("")}<p style="margin-top:12px" data-combo-count>0 itens selecionados</p><button class="cta" type="button" data-action="search" style="margin-top:12px">Ver catálogo real</button></div></div></section>
-      <div class="wrap"><section class="section" id="m-faq"><div class="eyebrow">Informações</div><h2>Como funciona?</h2><div class="faq"><details><summary>Como consultar os produtos?</summary><p>Utilize a pesquisa original da loja para encontrar os itens disponíveis.</p></details><details><summary>Como realizar uma compra?</summary><p>As compras continuam sendo processadas pelo carrinho oficial da Ereemby.</p></details><details><summary>Onde vejo as formas de pagamento?</summary><p>As opções reais aparecem no checkout nativo, conforme configuração da loja.</p></details><details><summary>Os itens da prévia estão à venda?</summary><p>Não. Os cards são exemplos visuais até a integração do catálogo.</p></details></div></section></div>
+      <section class="combo" id="m-combo"><div class="wrap"><div class="eyebrow">Monte seu combo · demonstração</div><h2>Combine produtos digitais em um só lugar</h2><p>Prévia do seletor visual de combos. Nenhum desconto ou pagamento é aplicado.</p><div class="combo-panel">${products.slice(0,4).map(p=>'<label><input type="checkbox"> '+escape(p.name)+'</label>').join("")}<p style="margin-top:12px" data-combo-count>0 itens selecionados</p><button class="cta" type="button" data-action="search" style="margin-top:12px">Ver catálogo real</button></div></div></section>
+      <div class="wrap"><section class="section" id="m-faq"><div class="eyebrow">Informações</div><h2>Como funciona?</h2><div class="faq"><details><summary>Como consultar os produtos?</summary><p>Utilize a pesquisa original da loja para encontrar os itens disponíveis.</p></details><details><summary>Como realizar uma compra?</summary><p>As compras continuam sendo processadas pelo carrinho oficial da Ereemby.</p></details><details><summary>Onde vejo as formas de pagamento?</summary><p>As opções reais aparecem no checkout nativo, conforme configuração da loja.</p></details><details><summary>Os itens da prévia estão à venda?</summary><p>Os cards apontam para os produtos originais visíveis na loja. Disponibilidade e preço final são confirmados na página nativa.</p></details></div></section></div>
       <div class="foot"><div><strong>MAEL STORE TOP ON</strong><p>Produtos digitais · Prévia de layout</p></div><button class="ghost" data-action="top">Voltar ao topo ↑</button></div>`;
     let current=0,paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
     const slides=[...e.querySelectorAll(".slide")],dots=[...e.querySelectorAll("[data-slide]")],stage=e.querySelector(".stage");
     function render(){
-      slides.forEach((s,i)=>{let n=i-current;if(n>2)n-=5;if(n< -2)n+=5;let d=Math.abs(n);s.style.transform="translateX("+Math.sign(n)*[0,63,114][d]+"%) scale("+[1,.84,.69][d]+") rotateY("+(-Math.sign(n)*[0,18,26][d])+"deg)";s.style.zIndex=String(30-d*10);s.style.opacity=String([1,.94,.84][d]);s.setAttribute("aria-hidden",String(d!==0));s.querySelector("button").tabIndex=d===0?0:-1;s.style.pointerEvents=d===0?"auto":"none";});
+      const count=slides.length;if(!count)return;
+      slides.forEach((s,i)=>{let n=i-current;if(n>count/2)n-=count;if(n< -count/2)n+=count;let d=Math.abs(n);s.style.transform="translateX("+Math.sign(n)*[0,63,114][d]+"%) scale("+[1,.84,.69][d]+") rotateY("+(-Math.sign(n)*[0,18,26][d])+"deg)";s.style.zIndex=String(30-d*10);s.style.opacity=String([1,.94,.84][d]);s.setAttribute("aria-hidden",String(d!==0));s.querySelector("a").tabIndex=d===0?0:-1;s.style.pointerEvents=d===0?"auto":"none";});
       dots.forEach((d,i)=>d.setAttribute("aria-current",String(i===current)));
-      e.querySelector("[data-slide-tag]").textContent=products[current][1]+" · Destaques";
-      e.querySelector("[data-slide-title]").textContent=current===0?"Seu universo digital em um só lugar":products[current][0];
+      e.querySelector("[data-slide-tag]").textContent="Catálogo digital · Destaques";
+      e.querySelector("[data-slide-title]").textContent=current===0?"Seu universo digital em um só lugar":products[current].name;
       e.querySelector('[data-action="pause"]').textContent=paused?"▶ Reproduzir":"Ⅱ Pausar";
     }
-    function move(n){current=(n+5)%5;render();}
+    function move(n){if(!products.length)return;current=(n+products.length)%products.length;render();}
     e.addEventListener("click",ev=>{
       const b=ev.target.closest("button");if(!b)return;
       if(b.hasAttribute("data-slide")){move(Number(b.dataset.slide));return;}
@@ -102,10 +129,12 @@
     root.setAttribute("data-mael-preview","1");
     const header=document.querySelector("header,[role='banner']");
     if(header&&!document.getElementById("mael-reference-strip")){const strip=document.createElement("div");strip.id="mael-reference-strip";strip.innerHTML="<span><b>✦</b> Produtos digitais</span><span><b>▣</b> Catálogo integrado</span><span><b>↗</b> Pesquisa de produtos</span><span><b>✓</b> Carrinho nativo</span>";header.before(strip);}
-    if(existing)return;
+    const items=readNative();const nextSignature=JSON.stringify(items);
+    if(existing&&signature===nextSignature)return;
+    if(existing){stop();existing.remove();}
     const main=document.querySelector("main,[role='main']"),footer=document.querySelector("footer,[role='contentinfo']");
     if(!main&&!footer)return;
-    const section=make();if(main)main.prepend(section);else footer.before(section);
+    signature=nextSignature;const section=make(items);if(main)main.prepend(section);else footer.before(section);
   };
   const start=()=>{if(!preview())return;sync();let queued=false;const observer=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;sync();if(!preview())observer.disconnect();});});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener("popstate",sync);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
