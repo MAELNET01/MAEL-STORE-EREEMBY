@@ -28,11 +28,11 @@
 
 
 
-/* V10: native home mount discovered in previous store code. */
+/* V11: reference coverflow with native product data only. */
 (() => {
   "use strict";
-  if (window.__maelThemeV10) return;
-  window.__maelThemeV10 = true;
+  if (window.__maelThemeV11) return;
+  window.__maelThemeV11 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -75,6 +75,112 @@
     });
     return el;
   }
+  // Derive highlights exclusively from product links rendered by Ereemby.
+  // The real catalog is left intact; checkout always uses the original URL.
+  let slides=[],active=0,signature="",timer=null,paused=false,touchX=null;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function collectProducts(){
+    const records=new Map();
+    const area=document.getElementById("mael-native-products")||document.querySelector(".sc-bce61202-0")||document;
+    const candidates=[...area.querySelectorAll("a[href]"),...document.querySelectorAll("a[href]")];
+    for(const link of candidates){
+      if(link.closest("#mael-preview-home,header,footer,nav,[role='dialog']"))continue;
+      let url;
+      try{url=new URL(link.getAttribute("href"),location.origin);}catch{continue;}
+      if(url.origin!==location.origin||!/^\/(?:product|produto|products|produtos)\/[^/]+\/?$/i.test(url.pathname))continue;
+      const key=url.pathname;
+      if(records.has(key))continue;
+      const img=link.querySelector("img");
+      if(!img)continue;
+      const title=link.querySelector("h2,h3,h4,[data-product-name]");
+      const name=(title?.textContent||img.getAttribute("alt")||link.getAttribute("aria-label")||"").trim();
+      const image=img.currentSrc||img.getAttribute("src");
+      if(!name||!image||/^\s*\[TESTE\]/i.test(name))continue;
+      let imageURL;
+      try{imageURL=new URL(image,location.origin);if(!["https:","http:"].includes(imageURL.protocol))continue;}catch{continue;}
+      const price=(link.innerText||"").match(/R\$\s*[\d.]+,\d{2}/g);
+      // Never infer a price from surrounding cards; ambiguous prices are omitted.
+      records.set(key,{name:name.slice(0,160),image:imageURL.href,href:url.href,price:price&&new Set(price).size===1?price[0]:""});
+      if(records.size>=8)break;
+    }
+    return [...records.values()];
+  }
+  function clearTimer(){if(timer!==null)clearInterval(timer);timer=null;}
+  function schedule(){
+    clearTimer();
+    if(slides.length>1&&!paused&&!document.hidden&&!reduced.matches)
+      timer=setInterval(()=>selectSlide(active+1),5200);
+  }
+  function selectSlide(index){
+    const carousel=document.getElementById("mael-coverflow");
+    if(!carousel||!slides.length)return;
+    active=(index%slides.length+slides.length)%slides.length;
+    carousel.querySelectorAll(".mael-cover-card").forEach((card,i)=>{
+      let offset=i-active;
+      const half=Math.floor(slides.length/2);
+      if(offset>half)offset-=slides.length;
+      if(offset< -half)offset+=slides.length;
+      const dist=Math.abs(offset),sign=Math.sign(offset);
+      card.style.setProperty("--cf-x",(sign*(dist===1?63:dist===2?114:135))+"%");
+      card.style.setProperty("--cf-scale",dist===0?"1":dist===1?".84":dist===2?".69":".54");
+      card.style.setProperty("--cf-y",(sign*(dist===1?-18:-26))+"deg");
+      card.style.zIndex=String(30-10*Math.min(dist,3));
+      card.dataset.distance=String(Math.min(dist,3));
+      card.dataset.active=String(dist===0);
+      card.setAttribute("aria-hidden",dist>2?"true":"false");
+      card.tabIndex=dist===0?0:-1;
+      card.querySelector("a").tabIndex=dist===0?0:-1;
+    });
+    carousel.querySelectorAll(".mael-cover-dot").forEach((dot,i)=>dot.setAttribute("aria-current",String(i===active)));
+  }
+  function updateCoverflow(hero){
+    if(!hero)return;
+    const next=collectProducts();
+    const nextSignature=JSON.stringify(next);
+    const existing=hero.querySelector("#mael-coverflow");
+    if(nextSignature===signature&&existing)return;
+    if(!next.length){
+      existing?.remove();clearTimer();slides=[];signature="";return;
+    }
+    existing?.remove();clearTimer();slides=next;signature=nextSignature;active=0;
+    const section=document.createElement("div");section.id="mael-coverflow";
+    section.setAttribute("aria-label","Produtos em destaque");
+    section.setAttribute("aria-roledescription","carrossel");
+    const stage=document.createElement("div");stage.className="mael-cover-stage";
+    slides.forEach((product,i)=>{
+      const card=document.createElement("div");card.className="mael-cover-card";
+      const link=document.createElement("a");link.href=product.href;
+      const img=document.createElement("img");img.src=product.image;img.alt=product.name;img.decoding="async";
+      const body=document.createElement("div");body.className="mael-cover-body";
+      const name=document.createElement("h3");name.textContent=product.name;body.append(name);
+      if(product.price){const price=document.createElement("strong");price.textContent=product.price;body.append(price);}
+      const cta=document.createElement("span");cta.className="mael-cover-cta";cta.textContent="Ver produto";body.append(cta);
+      link.append(img,body);card.append(link);stage.append(card);
+      card.addEventListener("click",ev=>{if(i!==active){ev.preventDefault();selectSlide(i);schedule();}});
+    });
+    section.append(stage);
+    if(slides.length>1){
+      for(const [delta,label,arrow,side] of [[-1,"Anterior","‹","left"],[1,"Próximo","›","right"]]){
+        const b=document.createElement("button");b.type="button";b.className="mael-cover-arrow "+side;
+        b.setAttribute("aria-label",label);b.textContent=arrow;
+        b.addEventListener("click",()=>{selectSlide(active+delta);schedule();});section.append(b);
+      }
+      const dots=document.createElement("div");dots.className="mael-cover-dots";
+      slides.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.className="mael-cover-dot";b.setAttribute("aria-label",p.name);b.addEventListener("click",()=>{selectSlide(i);schedule();});dots.append(b);});
+      section.append(dots);
+      section.addEventListener("pointerenter",()=>{paused=true;clearTimer();});
+      section.addEventListener("pointerleave",()=>{paused=false;schedule();});
+      section.addEventListener("focusin",()=>{paused=true;clearTimer();});
+      section.addEventListener("focusout",ev=>{if(!section.contains(ev.relatedTarget)){paused=false;schedule();}});
+      section.addEventListener("keydown",ev=>{if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();selectSlide(active+(ev.key==="ArrowLeft"?-1:1));}});
+      section.addEventListener("touchstart",ev=>{touchX=ev.changedTouches[0].clientX;},{passive:true});
+      section.addEventListener("touchend",ev=>{if(touchX===null)return;const dx=ev.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(dx)>45){selectSlide(active+(dx<0?1:-1));schedule();}},{passive:true});
+    }
+    hero.querySelector(".glass")?.append(section);
+    selectSlide(0);schedule();
+  }
+  document.addEventListener("visibilitychange",schedule);
+  reduced.addEventListener?.("change",schedule);
   let mounts=0;
   function updateNativeSections(){
     for (const [id,label] of [["mael-native-categories","Categorias"],["mael-native-products","Produtos"]]){
@@ -92,12 +198,12 @@
   }
   function sync(){
     let hero=document.getElementById("mael-preview-home");
-    if(!isPreview()){root.removeAttribute("data-mael-preview");hero?.remove();return;}
+    if(!isPreview()){root.removeAttribute("data-mael-preview");hero?.remove();clearTimer();slides=[];signature="";return;}
     root.setAttribute("data-mael-preview","1");
     updateNativeSections();
     const mount=document.getElementById("mael-hero-mount");
     const nativeHome=document.querySelector(".sc-bce61202-0.eqzQsx")||document.querySelector(".sc-bce61202-0");
-    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);else if(!mount&&nativeHome&&!nativeHome.contains(hero))nativeHome.prepend(hero);return;}
+    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);else if(!mount&&nativeHome&&!nativeHome.contains(hero))nativeHome.prepend(hero);updateCoverflow(hero);return;}
     if(mounts>=8)return;
     const main=document.querySelector("main,[role='main']");
     const footer=document.querySelector("footer,[role='contentinfo']");
@@ -111,6 +217,7 @@
     else if(document.body)document.body.prepend(hero);
     else return;
     mounts++;
+    updateCoverflow(hero);
   }
   function start(){
     if(location.hostname!=="88u23u8ifj.erbystores.com")return;
