@@ -28,11 +28,11 @@
 
 
 
-/* V13: API-synced public highlights with native fallback. */
+/* V14: API-synced public highlights with native fallback. */
 (() => {
   "use strict";
-  if (window.__maelThemeV13) return;
-  window.__maelThemeV13 = true;
+  if (window.__maelThemeV14) return;
+  window.__maelThemeV14 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -92,8 +92,8 @@
       const stamp=Date.parse(data.updated_at);
       if(!Number.isFinite(stamp)||Date.now()-stamp>3*3600000||stamp>Date.now()+300000||!Array.isArray(data.products))throw Error("Feed expirado ou invalido");
       feed=data.products.filter(p=>{
-        if(!p||typeof p.name!=="string"||!p.name.trim()||/^\s*\[TESTE\]/i.test(p.name)||typeof p.image!=="string"||typeof p.href!=="string")return false;
-        try{const image=new URL(p.image),link=new URL(p.href,location.origin);return image.protocol==="https:"&&!image.username&&!image.password&&link.origin===location.origin&&/^\/product\/[^/]+\/?$/.test(link.pathname)&&!link.search&&!link.hash;}catch{return false;}
+        if(!p||typeof p.name!=="string"||!p.name.trim()||/^\s*\[TESTE\]/i.test(p.name)||(p.image!==null&&typeof p.image!=="string")||typeof p.href!=="string")return false;
+        try{const image=p.image?new URL(p.image):null,link=new URL(p.href,location.origin);return (!image||(image.protocol==="https:"&&!image.username&&!image.password))&&link.origin===location.origin&&/^\/product\/[^/]+\/?$/.test(link.pathname)&&!link.search&&!link.hash;}catch{return false;}
       }).slice(0,8).map(p=>({name:p.name.slice(0,160),image:p.image,href:new URL(p.href,location.origin).href,price:""}));
       feedState="API: "+feed.length;
     }catch(e){feed=null;feedState="API indisponivel";}
@@ -186,7 +186,7 @@
     slides.forEach((product,i)=>{
       const card=document.createElement("div");card.className="mael-cover-card";
       const link=document.createElement("a");link.href=product.href;
-      const img=document.createElement("img");img.src=product.image;img.alt=product.name;img.decoding="async";
+      const img=product.image?document.createElement("img"):document.createElement("div");if(product.image){img.src=product.image;img.alt=product.name;img.decoding="async";}else{img.className="mael-cover-no-image";img.textContent=product.name;img.style.cssText="flex:1;display:grid;place-items:center;padding:16px;background:linear-gradient(145deg,#0b1728,#0f766e);color:#fff;text-align:center;font-weight:700;overflow:hidden";}
       const body=document.createElement("div");body.className="mael-cover-body";
       const name=document.createElement("h3");name.textContent=product.name;body.append(name);
       if(product.price){const price=document.createElement("strong");price.textContent=product.price;body.append(price);}
@@ -275,7 +275,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V13 | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V14 | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
