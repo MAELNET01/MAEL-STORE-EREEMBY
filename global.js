@@ -28,11 +28,11 @@
 
 
 
-/* V12: native wrappers, variant links and lazy loaded images. */
+/* V13: API-synced public highlights with native fallback. */
 (() => {
   "use strict";
-  if (window.__maelThemeV12) return;
-  window.__maelThemeV12 = true;
+  if (window.__maelThemeV13) return;
+  window.__maelThemeV13 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -79,7 +79,28 @@
   // The real catalog is left intact; checkout always uses the original URL.
   let slides=[],active=0,signature="",timer=null,paused=false,touchX=null;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let feed=null,feedLoading=false,feedState="aguardando";
+  async function loadHighlights(){
+    if(feedLoading)return;
+    feedLoading=true;
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch("https://raw.githubusercontent.com/MAELNET01/MAEL-STORE-EREEMBY/main/carousel-products.json?t="+Math.floor(Date.now()/300000),{cache:"no-store",credentials:"omit",signal:controller.signal});
+      if(!response.ok)throw Error("HTTP "+response.status);
+      const data=await response.json();
+      const stamp=Date.parse(data.updated_at);
+      if(!Number.isFinite(stamp)||Date.now()-stamp>3*3600000||stamp>Date.now()+300000||!Array.isArray(data.products))throw Error("Feed expirado ou invalido");
+      feed=data.products.filter(p=>{
+        if(!p||typeof p.name!=="string"||!p.name.trim()||/^\s*\[TESTE\]/i.test(p.name)||typeof p.image!=="string"||typeof p.href!=="string")return false;
+        try{const image=new URL(p.image),link=new URL(p.href,location.origin);return image.protocol==="https:"&&!image.username&&!image.password&&link.origin===location.origin&&/^\/product\/[^/]+\/?$/.test(link.pathname)&&!link.search&&!link.hash;}catch{return false;}
+      }).slice(0,8).map(p=>({name:p.name.slice(0,160),image:p.image,href:new URL(p.href,location.origin).href,price:""}));
+      feedState="API: "+feed.length;
+    }catch(e){feed=null;feedState="API indisponivel";}
+    finally{clearTimeout(timeout);feedLoading=false;sync();}
+  }
   function collectProducts(){
+    if(feed!==null)return feed;
     const records=new Map();
     const area=document.getElementById("mael-native-products")||document.querySelector(".sc-bce61202-0")||document;
     const candidates=[...new Set([...area.querySelectorAll("a[href]"),...document.querySelectorAll("a[href]")])];
@@ -237,6 +258,8 @@
   function start(){
     if(location.hostname!=="88u23u8ifj.erbystores.com")return;
     sync();
+    loadHighlights();
+    setInterval(()=>{if(isPreview()&&!document.hidden)loadHighlights();},300000);
     let queued=false;
     const observer=new MutationObserver(()=>{
       if(queued)return;queued=true;
@@ -252,7 +275,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V12 | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V13 | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
