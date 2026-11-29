@@ -24,3 +24,75 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show, { once: true });
   else show();
 })();
+
+/* MAEL STORE — opt-in home preview; no API calls, credentials or checkout changes. */
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const host = "88u23u8ifj.erbystores.com";
+  const isPreview = () => location.hostname === host &&
+    location.pathname === "/" &&
+    new URLSearchParams(location.search).get("mael-preview") === "1";
+  const findSearch = () => document.querySelector('input[type="search"], input[placeholder*="Pesquisar produto" i], input[placeholder*="Buscar produto" i]');
+  const create = () => {
+    const section = document.createElement("section");
+    section.id = "mael-preview-home";
+    section.setAttribute("aria-label","Prévia MAEL STORE");
+    section.innerHTML = `
+      <div class="m-hero">
+        <div>
+          <p class="m-kicker">MAEL STORE TOP ON / PRÉVIA DO TEMA</p>
+          <h1>Seu universo <span>digital</span><br>em um só lugar.</h1>
+          <p>Conheça a nova experiência visual da loja e encontre os produtos digitais pelo catálogo nativo.</p>
+          <button class="m-cta" type="button">Pesquisar produtos <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="m-art" aria-hidden="true">
+          <div class="m-symbol">M</div>
+          <div class="m-brand">MAEL STORE</div>
+          <small>TOP ON</small>
+        </div>
+      </div>
+      <div class="m-section"><h2>Explore o universo digital</h2><p>Exemplos de categorias para o novo layout.</p></div>
+      <div class="m-grid">
+        <article class="m-card"><span class="m-icon" aria-hidden="true">▶</span><strong>Streaming</strong><p>Entretenimento e conteúdo digital.</p></article>
+        <article class="m-card"><span class="m-icon" aria-hidden="true">⌘</span><strong>Aplicativos</strong><p>Licenças e ferramentas digitais.</p></article>
+        <article class="m-card"><span class="m-icon" aria-hidden="true">↗</span><strong>Recargas</strong><p>Créditos para celular.</p></article>
+        <article class="m-card"><span class="m-icon" aria-hidden="true">◉</span><strong>Internet</strong><p>Pacotes de dados móveis.</p></article>
+      </div>
+      <p class="m-note">Prévia visual. As categorias acima são demonstrativas; estoque, preços e disponibilidade continuam no catálogo da Ereemby.</p>`;
+    const button = section.querySelector(".m-cta");
+    button.addEventListener("click", () => {
+      const search = findSearch();
+      if (search) { search.scrollIntoView({block:"center",behavior:"auto"}); search.focus(); }
+    });
+    return section;
+  };
+  const sync = () => {
+    const existing = document.getElementById("mael-preview-home");
+    if (!isPreview()) { root.removeAttribute("data-mael-preview"); existing?.remove(); return; }
+    root.setAttribute("data-mael-preview","1");
+    if (existing) return;
+    const main = document.querySelector("main,[role='main']");
+    const footer = document.querySelector("footer,[role='contentinfo']");
+    if (!main && !footer) return;
+    const section = create();
+    if (!findSearch()) section.querySelector(".m-cta").hidden = true;
+    if (main) main.prepend(section);
+    else footer.before(section);
+  };
+  const start = () => {
+    sync();
+    window.addEventListener("popstate",sync);
+    // SPA navigation / delayed rendering; limit work to preview instances.
+    if (!isPreview()) return;
+    let queued = false;
+    const observer = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; sync(); if (!isPreview()) observer.disconnect(); });
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
+})();
