@@ -26,36 +26,73 @@
 })();
 
 
-/* V5 — Native catalog only: no duplicate cards, API calls or loading placeholders. */
+
+/* V6 — restore visual shell independently of native catalog availability. */
 (() => {
   "use strict";
-  const root = document.documentElement;
-  const preview = () => location.hostname === "88u23u8ifj.erbystores.com" &&
-    location.pathname === "/" &&
-    new URLSearchParams(location.search).get("mael-preview") === "1";
-  let last = null;
-  const sync = () => {
-    const active = preview();
-    if (active === last) return;
-    last = active;
-    if (active) root.setAttribute("data-mael-preview", "1");
-    else root.removeAttribute("data-mael-preview");
-  };
-  // The native Ereemby catalog owns rendering, category visibility, availability,
-  // product URLs, stock, prices and all purchase controls.
-  // Do not clone, filter, move, hide or fetch its products.
-  sync();
-  window.addEventListener("popstate", sync);
-  window.addEventListener("pageshow", sync);
-  const start = () => {
-    let queued = false;
-    const observer = new MutationObserver(() => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; sync(); });
+  const root=document.documentElement;
+  const preview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
+    location.pathname==="/" && new URLSearchParams(location.search).get("mael-preview")==="1";
+  const findSearch=()=>document.querySelector('input[type="search"],input[placeholder*="Pesquisar produto" i],input[placeholder*="Buscar produto" i]');
+  function make(){
+    const el=document.createElement("section");
+    el.id="mael-preview-home";
+    el.setAttribute("aria-label","MAEL STORE — página inicial");
+    el.innerHTML=`
+      <div id="mael-reference-strip"><span><b>✦</b> Produtos digitais</span><span><b>▣</b> Catálogo integrado</span><span><b>✓</b> Carrinho nativo</span></div>
+      <nav class="nav" aria-label="Navegação da loja"><button type="button" data-action="top">Início</button><button type="button" data-action="search">Pesquisar produtos</button></nav>
+      <section class="hero" aria-label="Destaques">
+        <svg class="vault-art" viewBox="0 0 1400 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="maelGold"><stop stop-color="#a67625"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#806021"/></linearGradient><linearGradient id="maelTeal"><stop stop-color="#0b3949"/><stop offset="1" stop-color="#34d399"/></linearGradient><filter id="maelGlow"><feGaussianBlur stdDeviation="9"/></filter></defs>
+          <path d="M1220 10 1050 285 1160 285 990 620 1310 240 1180 240 1350 10Z" fill="none" stroke="#22ffc3" stroke-width="19" filter="url(#maelGlow)"/><path d="M1220 10 1050 285 1160 285 990 620 1310 240 1180 240 1350 10Z" fill="#22ffc320" stroke="#51ffd0" stroke-width="3"/>
+          <g fill="#102a3a" stroke="url(#maelGold)" stroke-width="3"><path d="M470 420 690 335 920 402 706 490Z"/><path d="M470 420 470 560 706 625 706 490Z"/><path d="M706 490 920 402 920 548 706 625Z"/><path d="M470 420 570 240 910 190 920 402 690 335Z" fill="#153b44"/></g>
+          <g stroke="#e7c468" stroke-width="2" fill="none" opacity=".9"><path d="M500 470 560 487 560 535 630 552 630 580M725 530 790 505 790 558 870 530M610 270 680 260 715 330 840 308M110 520 240 470 290 385 365 340"/><circle cx="190" cy="160" r="32"/><circle cx="340" cy="270" r="24"/><circle cx="1020" cy="120" r="27"/><path d="M170 160h40m-20-20v40M340 246v48m-24-24h48"/></g>
+          <g fill="none" stroke="#3de8c2" stroke-width="2"><rect x="70" y="90" width="104" height="110" rx="9" transform="rotate(-8 120 145)"/><rect x="210" y="260" width="102" height="82" rx="9"/><path d="M130 530v-76h28v76m20 0V413h30v117m20 0V360h30v170m20 0V310h30v220"/></g>
+        </svg>
+        <div class="glass">
+          <span class="pill">MAEL STORE TOP ON</span>
+          <h1>Seu universo digital em um só lugar</h1>
+          <p class="subtitle">Explore o catálogo de produtos digitais da nossa loja.</p>
+          <div class="actions"><button type="button" class="cta" data-action="search">Explorar catálogo →</button></div>
+        </div>
+      </section>`;
+    el.addEventListener("click",ev=>{
+      const button=ev.target.closest("button[data-action]");
+      if(!button)return;
+      if(button.dataset.action==="top"){window.scrollTo({top:0});return;}
+      if(button.dataset.action==="search"){const input=findSearch();if(input){input.scrollIntoView({block:"center"});input.focus();}}
     });
-    observer.observe(document.body, {childList: true, subtree: true});
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
+    return el;
+  }
+  let mounts=0;
+  function sync(){
+    const existing=document.getElementById("mael-preview-home");
+    if(!preview()){root.removeAttribute("data-mael-preview");existing?.remove();return;}
+    root.setAttribute("data-mael-preview","1");
+    if(existing||mounts>=8)return;
+    const main=document.querySelector("main,[role='main']");
+    const footer=document.querySelector("footer,[role='contentinfo']");
+    const header=document.querySelector("header,[role='banner']");
+    const el=make();
+    if(main)main.prepend(el);
+    else if(footer)footer.before(el);
+    else if(header)header.after(el);
+    else if(document.body)document.body.prepend(el);
+    else return;
+    mounts++;
+  }
+  function start(){
+    if(!preview())return;
+    sync();
+    let queued=false;
+    const observer=new MutationObserver(()=>{
+      if(queued)return;queued=true;
+      requestAnimationFrame(()=>{queued=false;sync();if(!preview()||mounts>=8)observer.disconnect();});
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    window.addEventListener("popstate",sync);
+    window.addEventListener("pageshow",sync);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();
