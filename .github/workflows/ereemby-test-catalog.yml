@@ -6,11 +6,12 @@ on:
         description: "Recuperar teste anterior ou completar lote oculto"
         type: choice
         options:
+          - diagnosticar
           - verificar
           - validar
           - criar-1
           - criar-20
-        default: verificar
+        default: diagnosticar
 permissions: {}
 concurrency:
   group: ereemby-test-catalog
@@ -81,6 +82,49 @@ jobs:
           print("Autenticação V1 e leitura do catálogo: OK")
           mode = os.environ["MODE"]
           if mode == "validar": sys.exit(0)
+          if mode == "diagnosticar":
+              # Read only. Public logs contain counts and allowlisted schema keys,
+              # never raw records, stock payloads, credentials or customer data.
+              from collections import Counter
+              categories = {}
+              products = {}
+              cat_fields = set()
+              product_fields = set()
+              known_cat = {"id","name","slug","pos","position","is_private","private","status","active","is_active","products"}
+              known_product = {"id","name","slug","status","active","is_active","automatic","stock","quantity","hide_when_out_of_stock","category_id","price","compare_price","image","images","banner","url","featured"}
+              for page in range(1,51):
+                  data = api("GET", "/product/catalog?" + urllib.parse.urlencode({"type":"all","page":page}))
+                  if not isinstance(data,dict) or not isinstance(data.get("categories"),list):
+                      sys.exit("Formato do catalogo completo nao reconhecido. Nenhuma alteracao.")
+                  for cat in data["categories"]:
+                      if not isinstance(cat,dict): continue
+                      cat_fields.update(known_cat.intersection(cat))
+                      cid = cat.get("id")
+                      if not cid: continue
+                      categories[str(cid)] = cat
+                      for p in cat.get("products",[]) or []:
+                          if not isinstance(p,dict): continue
+                          product_fields.update(known_product.intersection(p))
+                          if p.get("id"): products[str(p["id"])] = p
+                  total = data.get("pagination",{}).get("total_pages")
+                  if type(total) is not int: sys.exit("Paginacao nao reconhecida. Nenhuma alteracao.")
+                  if page >= total: break
+              else:
+                  sys.exit("Limite de paginas atingido. Nenhuma alteracao.")
+              def bool_state(obj, keys):
+                  values = [obj[k] for k in keys if type(obj.get(k)) is bool]
+                  if not values or any(v != values[0] for v in values): return "nao informado"
+                  return "sim" if values[0] else "nao"
+              print("Categorias encontradas:", len(categories))
+              print("Categoria privada (sim/nao/nao informado):", dict(Counter(bool_state(x,["is_private","private"]) for x in categories.values())))
+              print("Categoria ativa (sim/nao/nao informado):", dict(Counter(bool_state(x,["status","active","is_active"]) for x in categories.values())))
+              print("Produtos encontrados:", len(products))
+              print("Produto ativo (sim/nao/nao informado):", dict(Counter(bool_state(x,["status","active","is_active"]) for x in products.values())))
+              print("Produtos marcados TESTE:", sum(str(x.get("name","")).startswith("[TESTE]") for x in products.values()))
+              print("Campos de categoria:", ", ".join(sorted(cat_fields)))
+              print("Campos de produto:", ", ".join(sorted(product_fields)))
+              print("Diagnostico concluido; nenhum cadastro ou alteracao.")
+              sys.exit(0)
           if mode not in ("verificar", "criar-1", "criar-20"): sys.exit("Modo invalido")
           # Recover the exact batch from run 46292269364. Never recreate its category.
           run_id = "46292269364"
