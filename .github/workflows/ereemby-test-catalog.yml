@@ -3,13 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Validar chave ou cadastrar produtos ocultos"
+        description: "Recuperar teste anterior ou completar lote oculto"
         type: choice
         options:
+          - verificar
           - validar
           - criar-1
           - criar-20
-        default: validar
+        default: verificar
 permissions: {}
 concurrency:
   group: ereemby-test-catalog
@@ -80,45 +81,75 @@ jobs:
           print("Autenticação V1 e leitura do catálogo: OK")
           mode = os.environ["MODE"]
           if mode == "validar": sys.exit(0)
-          if mode not in ("criar-1", "criar-20"): sys.exit("Modo inválido")
-          if os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
-              sys.exit("Não reexecute uma escrita. Confira o painel para evitar duplicações.")
-          count = 1 if mode == "criar-1" else 20
-          run_id = os.environ["GITHUB_RUN_ID"]
-          category_name = "Teste MAEL " + run_id[-6:]
-          positions = []
-          def find_category(first_page=None, collect_positions=False):
-              matches = []
+          if mode not in ("verificar", "criar-1", "criar-20"): sys.exit("Modo invalido")
+          # Recover the exact batch from run 46292269364. Never recreate its category.
+          run_id = "46292269364"
+          suffix = run_id[-6:]
+          category_name = "Teste MAEL " + suffix
+          category_slug = "mael-teste-" + run_id
+          def pages(params, first=None):
               for page in range(1, 51):
-                  result = first_page if page == 1 and first_page is not None else api("GET", "/product/catalog?type=category&page=" + str(page))
-                  categories = result.get("categories", [])
-                  if collect_positions:
-                      positions.extend(c["position"] for c in categories if type(c.get("position")) is int)
-                  matches.extend(c for c in categories if c.get("name") == category_name)
-                  if page >= result.get("pagination", {}).get("total_pages", 1): return matches
-              sys.exit("Catalogo excedeu o limite de paginas da verificacao. Nenhum novo cadastro.")
-          if find_category(catalog, collect_positions=True):
-              sys.exit("Categoria de teste ja existente. Confira o painel antes de criar novamente.")
-          # The live API requires pos even though the documentation marks it optional.
-          # Append the test category after the existing categories without reordering them.
-          pos = max([0] + positions) + 1
-          print(f"Criando categoria privada de teste com pos={pos}", flush=True)
-          category = api("POST", "/categories", {"name": category_name, "slug": "mael-teste-" + run_id, "pos": pos, "is_private": True})
-          cid = category.get("id") if isinstance(category, dict) else None
-          if not cid:
-              matches = find_category()
-              if len(matches) == 1: cid = matches[0].get("id")
-          if not cid: sys.exit("Categoria criada, mas ID não localizado. Confira o painel antes de repetir.")
-          print("Categoria de teste criada. Privacidade solicitada; catalogo V1 pode omitir esse campo.")
+                  result = first if page == 1 and first is not None else api("GET", "/product/catalog?" + urllib.parse.urlencode(dict(params, page=page)))
+                  if not isinstance(result, dict) or not isinstance(result.get("categories"), list):
+                      sys.exit("Formato inesperado do catalogo. Nenhuma repeticao de cadastro.")
+                  yield result["categories"]
+                  total = result.get("pagination", {}).get("total_pages")
+                  if type(total) is not int:
+                      sys.exit("Paginacao nao confirmada. Confira o painel.")
+                  if page >= total: return
+              sys.exit("Limite de paginas atingido. Confira o painel.")
+          matches = [x for batch in pages({"type":"category"}, catalog) for x in batch if x.get("name") == category_name or x.get("slug") == category_slug]
+          if len(matches) != 1 or not matches[0].get("id"):
+              sys.exit("Categoria anterior nao localizada de forma inequivoca. Nenhuma categoria ou produto sera criado.")
+          cid = str(matches[0]["id"])
+          print("Categoria anterior localizada; nenhuma nova categoria sera criada.", flush=True)
           names = ["Streaming", "Aplicativo", "Ferramenta IA", "Licença digital", "Recarga", "Internet", "Produtividade", "Design", "Curso digital", "Segurança digital"]
-          for i in range(count):
-              name = f"[TESTE] {names[i % len(names)]} {i+1:02d} - {run_id[-6:]}"
-              result = api("POST", "/product", {"name": name, "price": round(9.90 + i*2, 2), "compare_price": round(19.90 + i*2, 2), "description": "<p>Produto fictício para teste de layout. Não comprar.</p>", "category_id": str(cid), "type": "series", "min": 1, "max": 1, "status": False, "featured": i < 4, "automatic": False, "stock": [], "quantity": 0, "hide_when_out_of_stock": True})
-              pid = result.get("id") if isinstance(result, dict) else None
-              if not pid: sys.exit("Cadastro retornou sem ID. Confira o painel antes de repetir.")
+          def name_at(i): return f"[TESTE] {names[i % len(names)]} {i+1:02d} - {suffix}"
+          def slug_at(i): return f"mael-teste-{run_id}-{i+1:02d}"
+          def read_products():
+              found = []
+              for batch in pages({"type":"all", "category":cid}):
+                  for cat in batch:
+                      if str(cat.get("id")) == cid:
+                          items = cat.get("products")
+                          if not isinstance(items, list):
+                              sys.exit("Lista de produtos nao confirmada. Nenhuma escrita.")
+                          found.extend(items)
+              return found
+          def locate(items, i):
+              matches = [p for p in items if p.get("name") == name_at(i) or p.get("slug") == slug_at(i)]
+              if len(matches) > 1:
+                  sys.exit(f"Produto {i+1}: duplicidade detectada. Nenhuma nova escrita.")
+              return matches[0] if matches else None
+          def verify(item, i):
+              pid = item.get("id")
+              if not pid: sys.exit(f"Produto {i+1}: ID nao confirmado. Nenhuma nova escrita.")
               p = api("GET", "/product/" + urllib.parse.quote(str(pid), safe=""))
-              if p.get("status") is not False or p.get("automatic") is not False or p.get("stock") != 0:
-                  sys.exit("Visibilidade, entrega desativada ou estoque zero não confirmados. Confira o painel.")
-              print(f"Produto {i+1}/{count}: criado, oculto e sem entrega automática.")
-          print("Cadastro concluído. Nenhum estoque real, pagamento ou publicação foi configurado.")
+              if not isinstance(p, dict) or p.get("name") != name_at(i) or str(p.get("category_id")) != cid or p.get("status") is not False or p.get("automatic") is not False or p.get("stock") != 0:
+                  sys.exit(f"Produto {i+1}: dados ou protecoes nao confirmados. Confira o painel; nenhuma nova escrita.")
+              print(f"Produto {i+1}: localizado e validado (oculto, sem entrega automatica, estoque zero).", flush=True)
+          items = read_products()
+          first = locate(items, 0)
+          if not first:
+              sys.exit("Primeiro produto nao localizado via catalogo. Pode estar oculto na resposta. Confira o painel antes de cadastrar novamente.")
+          verify(first, 0)
+          if mode in ("verificar", "criar-1"):
+              print("Recuperacao concluida sem criar duplicatas.")
+              sys.exit(0)
+          if os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
+              sys.exit("Nao reexecute uma escrita. Inicie uma nova execucao manual.")
+          # Only complete the batch if the original product can be independently verified.
+          for i in range(1,20):
+              existing = locate(items, i)
+              if existing:
+                  verify(existing, i)
+                  continue
+              result = api("POST", "/product", {"name": name_at(i), "slug": slug_at(i), "price": round(9.90 + i*2, 2), "compare_price": round(19.90 + i*2, 2), "description": "<p>Produto ficticio para teste de layout. Nao comprar.</p>", "category_id": cid, "type": "series", "min": 1, "max": 1, "status": False, "featured": False, "automatic": False, "stock": [], "quantity": 0, "hide_when_out_of_stock": True})
+              # Response may be empty or contain only a success message. Locate by exact name/slug.
+              items = read_products()
+              created = locate(items, i)
+              if not created:
+                  sys.exit(f"Produto {i+1}: resposta recebida, mas cadastro nao localizado. Nao repetir automaticamente.")
+              verify(created, i)
+          print("Lote de 20 produtos ocultos verificado. Nenhuma publicacao ou pagamento configurado.")
           PY
