@@ -28,11 +28,11 @@
 
 
 
-/* V18: native offer identification, navigation and storefront polish. */
+/* V19: native header controls, card groups and route-safe styling. */
 (() => {
   "use strict";
-  if (window.__maelThemeV18) return;
-  window.__maelThemeV18 = true;
+  if (window.__maelThemeV19) return;
+  window.__maelThemeV19 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -262,7 +262,7 @@
   }
   function resetNative(){
     for(const el of nativeMarked){
-      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18)-/.test(cls))el.classList.remove(cls);
+      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19)-/.test(cls))el.classList.remove(cls);
     }
     nativeMarked.clear();
     delete root.dataset.maelStorePage;
@@ -314,6 +314,23 @@
     return !el.closest("#mael-preview-home,header,footer,nav,[role='dialog'],dialog,form,[aria-modal='true']");
   }
   let lastStyledRoute="";
+  function styleHeader(header){
+    if(!header)return;
+    for(const nav of header.querySelectorAll("nav,[role='navigation']"))mark(nav,"mael-v19-header-nav");
+    for(const a of header.querySelectorAll("a[href]")){
+      try{
+        const u=new URL(a.getAttribute("href"),location.origin);
+        if(u.origin!==location.origin)continue;
+        const p=u.pathname.replace(/\/+$/,"")||"/";
+        if(p==="/"&&a.querySelector("img"))mark(a,"mael-v19-logo");
+        else if(/^\/(?:cart|carrinho|account|conta|login|profile|perfil)(?:\/|$)/i.test(p))mark(a,"mael-v19-header-action");
+        else if(a.closest("nav,[role='navigation']"))mark(a,"mael-v19-header-link");
+      }catch{}
+    }
+    for(const b of header.querySelectorAll("button[aria-label]")){
+      if(/^(carrinho|cart|conta|account|perfil|profile|menu)(?:\b|$)/i.test(b.getAttribute("aria-label").trim()))mark(b,"mael-v19-header-action");
+    }
+  }
   function styleNative(){
     const route=classifyRoute();
     if(route!==lastStyledRoute){resetNative();lastStyledRoute=route;}
@@ -323,6 +340,7 @@
     const header=document.querySelector("header,[role='banner']");
     const footer=document.querySelector("footer,[role='contentinfo']");
     mark(header,"mael-v16-header");mark(footer,"mael-v16-footer");
+    styleHeader(header);
     if(header)for(const input of header.querySelectorAll("input[type='search'],input[placeholder*='pesquisar' i],input[placeholder*='buscar' i]"))mark(input,"mael-v16-search");
     if(route==="product"){
       const main=document.querySelector("main,[role='main']");
@@ -345,6 +363,7 @@
         const refs=new Set([...parent.querySelectorAll("a[href]")].map(nativeHref).filter(Boolean).map(x=>x.type+":"+x.path));
         if(refs.size!==1||!refs.has(ref.type+":"+ref.path)||parent.querySelector("form,[role='dialog'],input,select"))break;
         if(!parent.querySelector("img,h2,h3,h4,[data-product-name]"))break;
+        if(card.matches("article,[data-product-id],[data-category-id]"))break;
         card=parent;
       }
       if(!card.querySelector("img,h2,h3,h4,[data-product-name]")||card.querySelector("form,input,select")||!eligible(card))continue;
@@ -354,6 +373,7 @@
       mark(card,type==="product"?"mael-v16-product-card":"mael-v16-category-card");
       const img=card.querySelector("img");
       mark(img,"mael-v16-card-image");
+      if(card.matches("article,[data-product-id],[data-category-id]"))mark(card,"mael-v19-semantic-card");
       for(const h of card.querySelectorAll("h2,h3,h4,[data-product-name]"))mark(h,"mael-v16-card-title");
       if(type==="product"){
         markOffer(card);
@@ -364,6 +384,11 @@
           if(/^(comprar(?: agora)?|ver produto|adicionar ao carrinho)$/i.test(el.textContent.trim())&& !el.matches(":disabled,[aria-disabled='true']"))mark(el,"mael-v16-buy");
         }
       }
+    }
+    // Remove old grid classes when a native pagination/filter changes its children.
+    for(const node of nativeMarked){
+      if(node.matches(".mael-v16-product-grid,.mael-v16-category-grid")&&
+         ![...node.children].every(el=>cards.has(el)))node.classList.remove("mael-v16-product-grid","mael-v16-category-grid");
     }
     const parents=new Set([...cards.keys()].map(el=>el.parentElement));
     for(const parent of parents){
@@ -423,7 +448,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V18 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V19 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
