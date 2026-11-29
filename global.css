@@ -124,3 +124,21 @@ html[data-mael-store-page] .mael-v16-footer{border-top:1px solid #203a4c}
 html[data-mael-store-page] .mael-v16-footer a:hover{color:#7dd3fc!important}
 @media(max-width:600px){html[data-mael-store-page] .mael-v19-header-action{min-width:32px;min-height:32px}html[data-mael-store-page] .mael-v19-header-nav{scrollbar-width:thin}}
 @media(prefers-reduced-motion:reduce){html[data-mael-store-page] .mael-v19-header-action{transition:none}}
+
+/* V20 — reference glass material, adapted from the supplied reference theme.
+   No remote reference-site assets or commerce scripts. */
+#mael-preview-home .hero{background-color:#06121e;border-bottom:1px solid #143047;position:relative}
+#mael-preview-home .hero::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#0284c7,#38bdf8,#34d399,#047857);opacity:.85;pointer-events:none}
+#mael-preview-home .glass{isolation:isolate;background-color:#0814229e;background-image:linear-gradient(145deg,#ffffff24 0%,#bae6fd0f 42%,#08162447 100%);border:1px solid #ffffff47;box-shadow:inset 0 1.5px #ffffff70,inset 1px 0 #fff3,inset 0 -1.5px #38bdf82e,0 24px 60px -12px #040c168c}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+#mael-preview-home .glass{background-color:#06111d5c;background-image:linear-gradient(180deg,#06111d8f 0%,#08162461 46%,#06121e47 100%);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}}
+#mael-preview-home .glass:has(#mael-coverflow)>.cta{margin-top:20px}
+#mael-preview-home .glass h1{font-weight:750;line-height:1.15}
+#mael-coverflow{margin-top:12px}
+#mael-coverflow .mael-cover-card{border-radius:16px}
+html[data-mael-store-page="product"] .mael-v17-detail-title{font-family:Poppins,system-ui,sans-serif;line-height:1.25}
+html[data-mael-store-page="product"] .mael-v20-description{color:#334155;line-height:1.65;overflow-wrap:anywhere}
+html[data-mael-store-page="product"] .mael-v20-product-image{display:block;max-width:100%;height:auto;object-fit:contain;border-radius:16px}
+html[data-mael-store-page="product"] .mael-v16-buy:not(:disabled):not([aria-disabled="true"]){min-height:44px}
+@media(max-width:600px){#mael-preview-home .glass h1{font-size:clamp(23px,6vw,32px)}#mael-preview-home .glass:has(#mael-coverflow)>.cta{margin-top:14px;max-width:100%}html[data-mael-store-page="product"] .mael-v20-product-image{border-radius:12px}}
+@media(forced-colors:active){#mael-preview-home .glass{color:CanvasText;background:Canvas;border:1px solid CanvasText}#mael-preview-home .glass h1{color:CanvasText}}
