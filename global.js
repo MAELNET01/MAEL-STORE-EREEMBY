@@ -40,26 +40,27 @@
     section.setAttribute("aria-label","Prévia MAEL STORE");
     section.innerHTML = `
       <div class="m-hero">
-        <div>
-          <p class="m-kicker">MAEL STORE TOP ON / PRÉVIA DO TEMA</p>
-          <h1>Seu universo <span>digital</span><br>em um só lugar.</h1>
-          <p>Conheça a nova experiência visual da loja e encontre os produtos digitais pelo catálogo nativo.</p>
+        <div class="m-glass">
+          <p class="m-kicker">MAEL STORE TOP ON • PRODUTOS DIGITAIS</p>
+          <h1>Seu mundo digital, <span>mais conectado.</span></h1>
+          <p>Explore serviços digitais, aplicativos e soluções para o seu dia a dia.</p>
           <button class="m-cta" type="button">Pesquisar produtos <span aria-hidden="true">→</span></button>
         </div>
-        <div class="m-art" aria-hidden="true">
-          <div class="m-symbol">M</div>
-          <div class="m-brand">MAEL STORE</div>
-          <small>TOP ON</small>
-        </div>
       </div>
-      <div class="m-section"><h2>Explore o universo digital</h2><p>Exemplos de categorias para o novo layout.</p></div>
+      <div class="m-catalog">
+        <div class="m-info" aria-label="Recursos da loja">
+          <span><b aria-hidden="true">⌕</b> Pesquisa de produtos</span>
+          <span><b aria-hidden="true">▣</b> Catálogo digital</span>
+          <span><b aria-hidden="true">✓</b> Carrinho integrado</span>
+        </div>
+        <div class="m-section"><p class="m-eyebrow">Explore a loja</p><h2>Categorias em destaque</h2><p>Exemplos de categorias para o novo layout.</p></div>
       <div class="m-grid">
         <article class="m-card"><span class="m-icon" aria-hidden="true">▶</span><strong>Streaming</strong><p>Entretenimento e conteúdo digital.</p></article>
         <article class="m-card"><span class="m-icon" aria-hidden="true">⌘</span><strong>Aplicativos</strong><p>Licenças e ferramentas digitais.</p></article>
         <article class="m-card"><span class="m-icon" aria-hidden="true">↗</span><strong>Recargas</strong><p>Créditos para celular.</p></article>
         <article class="m-card"><span class="m-icon" aria-hidden="true">◉</span><strong>Internet</strong><p>Pacotes de dados móveis.</p></article>
       </div>
-      <p class="m-note">Prévia visual. As categorias acima são demonstrativas; estoque, preços e disponibilidade continuam no catálogo da Ereemby.</p>`;
+      <p class="m-note">Prévia visual. As categorias acima são demonstrativas; estoque, preços e disponibilidade continuam no catálogo da Ereemby.</p></div>`;
     const button = section.querySelector(".m-cta");
     button.addEventListener("click", () => {
       const search = findSearch();
