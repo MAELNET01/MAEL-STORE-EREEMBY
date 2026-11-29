@@ -28,9 +28,11 @@
 
 
 
-/* V8: enabled on the normal storefront home; native checkout untouched. */
+/* V9: normal home, native catalog slots, no artificial product records. */
 (() => {
   "use strict";
+  if (window.__maelThemeV9) return;
+  window.__maelThemeV9 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -39,13 +41,16 @@
   const findCategories=()=>document.getElementById("COMPONENT_CATEGORYS_CARDS_ALL")||document.getElementById("mael-native-categories");
   function navigate(kind){
     const target=kind==="categories"?findCategories():findCatalog();
-    if(target){target.scrollIntoView({block:"start",behavior:"auto"});return;}
+    if(target && target.getClientRects().length && (target.textContent.trim() || target.querySelector("a,img,button"))){
+      target.scrollIntoView({block:"start",behavior:"auto"});return;
+    }
     const search=findSearch();if(search){search.scrollIntoView({block:"center"});search.focus();}
   }
   function make(){
     const el=document.createElement("section");
     el.id="mael-preview-home";el.setAttribute("aria-label","Catálogo");
     el.innerHTML=`
+      <div class="mael-info" aria-label="Navegação da loja"><span>Produtos digitais</span><span>Catálogo</span><span>MAEL STORE</span></div>
       <div class="mael-nav" aria-label="Navegação"><button type="button" data-go="top">Início</button><button type="button" data-go="products">Loja</button><button type="button" data-go="categories">Categorias</button></div>
       <section class="hero" aria-label="Produtos digitais">
         <svg class="vault-art" viewBox="0 0 1400 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -64,10 +69,25 @@
     return el;
   }
   let mounts=0;
+  function updateNativeSections(){
+    for (const [id,label] of [["mael-native-categories","Categorias"],["mael-native-products","Produtos"]]){
+      const section=document.getElementById(id);
+      if(!section)continue;
+      const slot=section.querySelector("[id^='COMPONENT_']");
+      if(!slot)continue;
+      const rendered=Boolean(slot.querySelector("a[href],img,button,[role='button']"));
+      let title=section.querySelector(":scope > .mael-section-title");
+      if(rendered&&!title){
+        title=document.createElement("h2");title.className="mael-section-title";title.textContent=label;
+        section.prepend(title);
+      }else if(!rendered&&title)title.remove();
+    }
+  }
   function sync(){
     let hero=document.getElementById("mael-preview-home");
     if(!isPreview()){root.removeAttribute("data-mael-preview");hero?.remove();return;}
     root.setAttribute("data-mael-preview","1");
+    updateNativeSections();
     const mount=document.getElementById("mael-hero-mount");
     if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);return;}
     if(mounts>=8)return;
@@ -84,12 +104,12 @@
     mounts++;
   }
   function start(){
-    if(!isPreview())return;
+    if(location.hostname!=="88u23u8ifj.erbystores.com")return;
     sync();
     let queued=false;
     const observer=new MutationObserver(()=>{
       if(queued)return;queued=true;
-      requestAnimationFrame(()=>{queued=false;sync();if(!isPreview()||mounts>=8)observer.disconnect();});
+      requestAnimationFrame(()=>{queued=false;sync();if(mounts>=8)observer.disconnect();});
     });
     observer.observe(document.body,{childList:true,subtree:true});
     window.addEventListener("popstate",sync);
