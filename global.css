@@ -53,3 +53,29 @@ html[data-mael-preview="1"] :is(#mael-native-products,#mael-native-categories) i
 #mael-coverflow .mael-cover-dot[aria-current=true]{width:28px;background:linear-gradient(90deg,#38bdf8,#34d399);border-color:#38bdf8}
 @media(max-width:700px){#mael-coverflow .mael-cover-stage{height:286px}#mael-coverflow .mael-cover-card{width:186px;height:272px}#mael-coverflow .mael-cover-card[data-distance="2"]{visibility:hidden;pointer-events:none}#mael-coverflow .mael-cover-arrow{width:34px;height:34px}#mael-preview-home .glass:has(#mael-coverflow){padding:20px 8px}}
 @media(prefers-reduced-motion:reduce){#mael-coverflow .mael-cover-card,#mael-coverflow .mael-cover-dot{transition:none}}
+
+/* V16 — Native storefront theme. Scoped to positively identified shopping routes.
+   No checkout/form selectors, hidden content, or replacement controls. */
+html[data-mael-store-page]{--mael-ink:#0b1728;--mael-muted:#475e73;--mael-border:#dce8f2;--mael-surface:#f2f7fb;--mael-accent:#0284c7;--mael-green:#047857;--mael-action:linear-gradient(105deg,#0369a1,#0f766e 60%,#15803d)}
+html[data-mael-store-page] body{background:var(--mael-surface)!important}
+html[data-mael-store-page] .mael-v16-header{background:#fff!important;color:var(--mael-ink);border-bottom:1px solid var(--mael-border);box-shadow:0 3px 16px #0b17280a}
+html[data-mael-store-page] .mael-v16-search{border:1px solid var(--mael-border)!important;background:#f2f7fb!important;color:var(--mael-ink)!important;border-radius:12px!important}
+html[data-mael-store-page] .mael-v16-footer{background:#0b1728!important;color:#e0f2fe!important}
+html[data-mael-store-page] .mael-v16-footer a{color:#e0f2fe!important}
+html[data-mael-store-page] :is(.mael-v16-product-card,.mael-v16-category-card){box-sizing:border-box;min-width:0;background:#fff!important;color:var(--mael-ink)!important;border:1px solid var(--mael-border)!important;border-radius:16px!important;box-shadow:0 5px 18px #0b172809;overflow:hidden;transition:box-shadow .2s,transform .2s,border-color .2s;text-decoration:none}
+html[data-mael-store-page] :is(.mael-v16-product-card,.mael-v16-category-card):focus-within{outline:2px solid #38bdf8;outline-offset:2px}
+html[data-mael-store-page] .mael-v16-card-image{max-width:100%;border-radius:11px!important;object-fit:contain}
+html[data-mael-store-page] .mael-v16-card-title{font-weight:700!important;color:var(--mael-ink)!important;line-height:1.35!important;overflow-wrap:anywhere}
+html[data-mael-store-page] .mael-v16-price{font-weight:800!important;color:var(--mael-green)!important;font-variant-numeric:tabular-nums}
+html[data-mael-store-page] .mael-v16-buy:not(:disabled):not([aria-disabled="true"]){background:var(--mael-action)!important;color:#fff!important;border:1px solid transparent!important;border-radius:10px!important;font-weight:700!important;min-height:38px}
+html[data-mael-store-page] .mael-v16-buy:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+html[data-mael-store-page] :is(.mael-v16-product-grid,.mael-v16-category-grid){display:grid!important;gap:16px!important;align-items:stretch;min-width:0}
+html[data-mael-store-page] .mael-v16-product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important}
+html[data-mael-store-page] .mael-v16-category-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))!important}
+html[data-mael-store-page] .mael-v16-detail{max-width:1320px;margin-inline:auto}
+#mael-preview-home .glass{width:min(980px,100%);border-radius:24px}
+#mael-preview-home .mael-nav{gap:8px}
+#mael-preview-home .hero{padding:30px clamp(12px,3vw,36px)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){html[data-mael-store-page] :is(.mael-v16-product-card,.mael-v16-category-card):hover{transform:translateY(-3px);border-color:#7dd3fc!important;box-shadow:0 12px 28px #0b172815}}
+@media(max-width:600px){html[data-mael-store-page] :is(.mael-v16-product-grid,.mael-v16-category-grid){gap:10px!important}html[data-mael-store-page] .mael-v16-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-mael-store-page] .mael-v16-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-mael-store-page] :is(.mael-v16-product-card,.mael-v16-category-card){border-radius:12px!important}html[data-mael-store-page] .mael-v16-card-title{font-size:13px!important}html[data-mael-store-page] .mael-v16-buy{font-size:12px!important}#mael-preview-home .glass{padding:20px 10px}}
+@media(prefers-reduced-motion:reduce){html[data-mael-store-page] :is(.mael-v16-product-card,.mael-v16-category-card){transition:none}}
