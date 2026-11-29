@@ -28,11 +28,11 @@
 
 
 
-/* V11: reference coverflow with native product data only. */
+/* V12: native wrappers, variant links and lazy loaded images. */
 (() => {
   "use strict";
-  if (window.__maelThemeV11) return;
-  window.__maelThemeV11 = true;
+  if (window.__maelThemeV12) return;
+  window.__maelThemeV12 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -82,25 +82,40 @@
   function collectProducts(){
     const records=new Map();
     const area=document.getElementById("mael-native-products")||document.querySelector(".sc-bce61202-0")||document;
-    const candidates=[...area.querySelectorAll("a[href]"),...document.querySelectorAll("a[href]")];
+    const candidates=[...new Set([...area.querySelectorAll("a[href]"),...document.querySelectorAll("a[href]")])];
+    const productPath=/^\/(?:product|produto|products|produtos)\/[^/]+(?:\/[^/]+)?\/?$/i;
+    const ignored="#mael-preview-home,header,footer,nav,[role='dialog']";
+    function productURL(link){
+      try{const u=new URL(link.getAttribute("href"),location.origin);return u.origin===location.origin&&productPath.test(u.pathname)?u:null;}catch{return null;}
+    }
+    function imageFor(img){
+      const raw=img.currentSrc||img.getAttribute("data-src")||img.getAttribute("src");
+      try{const u=new URL(raw,location.origin);return raw&&["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}
+    }
     for(const link of candidates){
-      if(link.closest("#mael-preview-home,header,footer,nav,[role='dialog']"))continue;
-      let url;
-      try{url=new URL(link.getAttribute("href"),location.origin);}catch{continue;}
-      if(url.origin!==location.origin||!/^\/(?:product|produto|products|produtos)\/[^/]+\/?$/i.test(url.pathname))continue;
-      const key=url.pathname;
+      if(link.closest(ignored))continue;
+      const url=productURL(link);
+      if(!url)continue;
+      const key=url.pathname.replace(/\/$/,"");
       if(records.has(key))continue;
-      const img=link.querySelector("img");
+      // Use the nearest native wrapper, but never a container mixing different products.
+      let card=link;
+      for(let i=0;i<5;i++){
+        if(card.querySelector("img")&&card.querySelector("h2,h3,h4,[data-product-name]"))break;
+        const parent=card.parentElement;
+        if(!parent||parent===document.body||parent.matches("main,header,footer,nav"))break;
+        const urls=new Set([...parent.querySelectorAll("a[href]")].map(productURL).filter(Boolean).map(u=>u.pathname.replace(/\/$/,"")));
+        if(urls.size!==1||!urls.has(key))break;
+        card=parent;
+      }
+      const img=card.querySelector("img")||link.querySelector("img");
       if(!img)continue;
-      const title=link.querySelector("h2,h3,h4,[data-product-name]");
-      const name=(title?.textContent||img.getAttribute("alt")||link.getAttribute("aria-label")||"").trim();
-      const image=img.currentSrc||img.getAttribute("src");
+      const title=card.querySelector("h2,h3,h4,[data-product-name]");
+      const name=(title?.textContent||img.getAttribute("alt")||link.getAttribute("aria-label")||link.textContent||"").trim();
+      const image=imageFor(img);
       if(!name||!image||/^\s*\[TESTE\]/i.test(name))continue;
-      let imageURL;
-      try{imageURL=new URL(image,location.origin);if(!["https:","http:"].includes(imageURL.protocol))continue;}catch{continue;}
-      const price=(link.innerText||"").match(/R\$\s*[\d.]+,\d{2}/g);
-      // Never infer a price from surrounding cards; ambiguous prices are omitted.
-      records.set(key,{name:name.slice(0,160),image:imageURL.href,href:url.href,price:price&&new Set(price).size===1?price[0]:""});
+      const price=(card.innerText||"").match(/R\$\s*[\d.]+,\d{2}/g);
+      records.set(key,{name:name.slice(0,160),image,href:url.href,price:price&&new Set(price).size===1?price[0]:""});
       if(records.size>=8)break;
     }
     return [...records.values()];
@@ -230,6 +245,17 @@
     observer.observe(document.body,{childList:true,subtree:true});
     window.addEventListener("popstate",sync);
     window.addEventListener("pageshow",sync);
+    document.addEventListener("load",ev=>{if(ev.target instanceof HTMLImageElement&&!ev.target.closest("#mael-preview-home"))sync();},true);
+    for(const delay of [500,1500,3500,7000,12000])setTimeout(sync,delay);
+    if(new URLSearchParams(location.search).get("mael-theme-test")==="1"){
+      const report=()=>{
+        const badge=document.getElementById("mael-theme-test");
+        if(!badge)return;
+        const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
+        badge.textContent="V12 | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+      };
+      setTimeout(report,2500);setTimeout(report,8000);
+    }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
