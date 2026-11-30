@@ -24,6 +24,13 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
  w.eval(source);
  await new Promise(r=>setTimeout(r,150));
  assert.equal(d.querySelectorAll("#mael-preview-home").length,1);
+ assert.equal(d.querySelectorAll("#mael-coverflow .mael-cover-card").length,2);
+ assert.equal(d.querySelectorAll("#mael-coverflow .mael-cover-card[data-active=true]").length,1);
+ assert.ok(d.querySelector("#mael-coverflow .mael-v26-price-row strong"));
+ const pause=d.querySelector("[data-go='pause']");pause.click();assert.equal(pause.getAttribute("aria-pressed"),"true");
+ const next=d.querySelector("#mael-coverflow .mael-cover-arrow.right");next.click();
+ assert.equal(d.querySelector("#mael-coverflow .mael-cover-card[data-active=true] h3").textContent,"Outro produto local");
+ next.click();assert.equal(d.querySelector("#mael-coverflow .mael-cover-card[data-active=true] h3").textContent,"Produto de teste local");
  assert.equal(d.querySelectorAll(".mael-v16-product-card").length,2);
  assert.equal(d.querySelectorAll(".mael-v23-product").length,2);
  assert.equal(d.querySelector(".mael-v23-discount").textContent,"-50%");
