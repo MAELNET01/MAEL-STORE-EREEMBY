@@ -31,8 +31,8 @@
 /* V25: reference storefront sections, real native product metadata and actions. */
 (() => {
   "use strict";
-  if (window.__maelThemeV31) return;
-  window.__maelThemeV31 = true;
+  if (window.__maelThemeV32) return;
+  window.__maelThemeV32 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -40,6 +40,7 @@
   const findCatalog=()=>document.getElementById("COMPONENT_PRODUCTS_CARDS")||document.getElementById("mael-native-products");
   const findCategories=()=>document.getElementById("COMPONENT_CATEGORYS_CARDS_ALL")||document.getElementById("mael-native-categories");
   function navigate(kind){
+    if(kind==="products"&&document.getElementById("mael-v32-catalog")){document.getElementById("mael-v32-catalog").scrollIntoView({block:"start"});return;}
     if(kind==="delivery"){document.getElementById("mael-v22-delivery")?.scrollIntoView({block:"start"});return;}
     if(kind==="offers"){const offer=document.getElementById("mael-v21-offers")||document.querySelector(".mael-v18-offer");if(offer){offer.scrollIntoView({block:"center",behavior:"auto"});return;}}
     const target=kind==="categories"?findCategories():findCatalog();
@@ -59,8 +60,11 @@
     const el=document.createElement("section");
     el.id="mael-preview-home";el.setAttribute("aria-label","Catálogo");
     el.innerHTML=`
-      <div class="mael-info" aria-label="Navegação da loja"><span>Produtos digitais</span><span>Catálogo</span><span>MAEL STORE</span></div>
-      <div class="mael-nav" aria-label="Navegação"><button type="button" data-go="top">Início</button><button type="button" data-go="products">Loja</button><button type="button" data-go="categories">Categorias</button></div>
+      <div class="mael-v32-nav-shell h-full px-4 max-w-[1440px] mx-auto flex items-center justify-between">
+        <button type="button" class="flex items-center gap-3 group cursor-pointer text-left" data-go="top"><span class="flex flex-col"><span class="font-titleFont font-extrabold text-lg sm:text-xl tracking-tight text-[#0B1728] leading-none">MAEL <span class="ed-brand-text-gradient font-extrabold">STORE</span></span><span class="text-[10px] font-medium text-[#475E73] tracking-widest uppercase mt-1">Produtos digitais</span></span></button>
+        <nav class="mael-nav flex items-center gap-1" aria-label="Navegação principal"><button class="px-5 py-2 text-sm font-titleFont transition-all rounded-full cursor-pointer relative font-bold text-[#0B1728] bg-[#E8F4FB]" type="button" data-go="top">Início<span class="absolute bottom-0 left-4 right-4 h-0.5 ed-accent-bar rounded-full"></span></button><button class="px-5 py-2 text-sm font-titleFont transition-all rounded-full cursor-pointer relative font-medium text-[#475E73] hover:text-[#0B1728] hover:bg-[#F2F7FB]" type="button" data-go="products">Loja</button><button class="px-5 py-2 text-sm font-titleFont transition-all rounded-full cursor-pointer relative font-medium text-[#475E73] hover:text-[#0B1728] hover:bg-[#F2F7FB]" type="button" data-go="categories">Categorias</button><button class="px-5 py-2 text-sm font-titleFont transition-all rounded-full cursor-pointer relative font-medium text-[#475E73] hover:text-[#0B1728] hover:bg-[#F2F7FB]" type="button" data-go="delivery">Como Funciona</button></nav>
+        <div class="mael-v32-native-actions flex items-center gap-2"></div>
+      </div>
       <section class="hero w-full relative overflow-hidden bg-[#06121E] border-b border-[#143047]" aria-label="Produtos digitais">
         <div class="mael-original-overlay" aria-hidden="true"></div><div class="mael-original-glow" aria-hidden="true"></div><div class="mael-original-accent" aria-hidden="true"></div>
         <div class="mael-v31-hero-shell relative w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6"><div class="glass ed-hero-liquid-panel relative w-full max-w-[820px] mx-auto rounded-[24px] sm:rounded-[28px] px-4 sm:px-6 pt-5 pb-4 text-white"><div class="mael-original-heading max-w-2xl mx-auto text-center z-10"><span class="mael-v26-tag ed-hero-pill-glass inline-block text-[11px] font-bold uppercase tracking-widest px-3.5 py-1 rounded-full mb-2 border">MAEL STORE • PRODUTOS DIGITAIS</span><h1 class="text-2xl sm:text-3xl lg:text-[34px] font-bold font-titleFont leading-tight mb-2 tracking-tight text-white drop-shadow-[0_2px_12px_rgba(4,12,22,0.45)]">Explore nosso catálogo digital</h1><p class="mael-v26-subtitle text-white/95 text-xs sm:text-sm mb-3.5 leading-relaxed font-bodyFont max-w-xl mx-auto drop-shadow-[0_1px_6px_rgba(4,12,22,0.4)]">Confira os produtos, preços e condições disponíveis na loja.</p><div class="mael-v26-controls flex items-center justify-center gap-2.5 flex-wrap"><button class="cta px-4 sm:px-5 py-2.5 ed-cta-gradient text-white font-bold font-titleFont text-xs sm:text-sm rounded-xl transition-all duration-300 shadow-lg border border-white/25 flex items-center gap-2 group cursor-pointer" type="button" data-go="products">Explorar Catálogo Completo <span aria-hidden="true">→</span></button><button class="mael-v22-secondary ed-hero-pill-glass px-4 sm:px-5 py-2.5 border text-white font-bold font-titleFont text-xs sm:text-sm rounded-xl hover:bg-white/20 hover:border-white/50 transition-all duration-300 cursor-pointer" type="button" data-go="delivery">Como Funciona a Entrega</button><button class="mael-v22-secondary mael-v25-pause ed-coverflow-control ed-hero-pill-glass inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border hover:bg-white/20 hover:border-white/45 text-xs font-semibold font-titleFont transition-colors cursor-pointer" type="button" data-go="pause" aria-pressed="false">Ⅱ Pausar</button></div></div></div></div>
@@ -477,7 +481,7 @@
     return null;
   }
   function eligible(el){
-    return !el.closest("#mael-preview-home,#mael-v21-offers,#mael-v25-highlights,#mael-v22-delivery,[data-mael-card-extra],header,footer,nav,[role='dialog'],dialog,form,[aria-modal='true']");
+    return !el.closest("#mael-preview-home,#mael-v32-catalog,#mael-v21-offers,#mael-v25-highlights,#mael-v22-delivery,[data-mael-card-extra],header,footer,nav,[role='dialog'],dialog,form,[aria-modal='true']");
   }
   let lastStyledRoute="";
   function styleHeader(header){
@@ -666,16 +670,87 @@
     const footer=document.querySelector("footer,[role='contentinfo']");
     if(footer&&!hero.contains(footer))footer.before(section);else (hero.parentElement||document.body).append(section);
   }
+  // Original downloader catalog shell. All records and actions come from Ereemby.
+  let catalogSignature="",catalogQuery="",catalogCategory="",catalogOrder="default";
+  function renderOriginalCatalog(hero){
+    const unique=new Map();
+    for(const el of document.querySelectorAll(".mael-v16-product-card")){
+      const p=cardRecord(el);if(p&&!unique.has(p.key))unique.set(p.key,p);
+    }
+    const rows=[...unique.values()];
+    let shell=document.getElementById("mael-v32-catalog");
+    if(!rows.length){shell?.remove();root.removeAttribute("data-mael-v32-catalog");catalogSignature="";return;}
+    const currentSignature=JSON.stringify(rows);
+    if(shell&&catalogSignature===currentSignature)return;
+    catalogSignature=currentSignature;
+    if(!shell){
+      shell=document.createElement("section");shell.id="mael-v32-catalog";
+      shell.className="py-10 sm:py-16 bg-white border-t border-[#DCE8F2] relative w-full overflow-hidden";
+      shell.innerHTML='<div class="max-w-[1440px] mx-auto px-4 w-full"><div class="pb-8 border-b border-[#DCE8F2] mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4"><div><nav aria-label="Localização no catálogo" class="flex items-center gap-2 text-xs text-[#475E73] uppercase tracking-wider font-titleFont mb-2"><button data-top type="button" class="hover:text-[#0369A1] transition-colors cursor-pointer">Início</button><span>/</span><span>Loja</span></nav><h2 class="text-3xl sm:text-4xl font-bold font-titleFont text-[#0B1728]">Todos os Produtos</h2><p class="text-xs sm:text-sm text-[#475E73] mt-1.5 max-w-2xl">Explore o catálogo de produtos disponíveis na MAEL STORE.</p></div><div class="flex items-center gap-2 shrink-0"><span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8F4FB] border border-[#DCE8F2] text-[#0B1728] text-xs font-bold font-titleFont"><span class="w-2 h-2 rounded-full bg-[#10B981]"></span><span data-total></span></span></div></div><div class="w-full flex flex-col lg:flex-row items-start pb-12 gap-6"><aside aria-label="Filtros do catálogo" class="w-full lg:w-[238px] xl:w-[250px] shrink-0 relative isolate"><div aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden z-0 mael-v32-filter-glow"></div><div class="ed-liquid-glass relative z-10 rounded-2xl overflow-hidden"><div class="ed-liquid-glass-header px-4 py-3 text-white relative"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg bg-white/10 border border-white/20 text-[#67E8F9] flex items-center justify-center shrink-0">☷</span><div><h3 class="text-[13px] font-bold font-titleFont text-white leading-tight">Filtros</h3><span data-count class="text-[10.5px] text-slate-200/90 block"></span></div></div><div class="absolute bottom-0 inset-x-0 h-[2px] ed-accent-bar opacity-95"></div></div><div class="divide-y divide-white/75"><details class="ed-filter-group p-3" open><summary class="ed-filter-summary py-0.5 text-[11px] font-bold uppercase tracking-wider font-titleFont text-[#0B1728] select-none rounded-md"><span class="flex items-center gap-1.5"><span class="ed-filter-chevron text-[#0369A1]">⌄</span> Categorias</span></summary><div data-categories class="flex flex-col gap-1 mt-2"></div></details><details class="ed-filter-group p-3" open><summary class="ed-filter-summary py-0.5 text-[11px] font-bold uppercase tracking-wider font-titleFont text-[#0B1728] select-none rounded-md">Disponibilidade</summary><label class="flex items-center gap-2 text-xs text-[#475E73] mt-2 cursor-pointer"><input data-stock type="checkbox"> Apenas disponíveis</label></details></div></div></aside><div class="flex-1 w-full min-w-0"><div class="flex flex-col sm:flex-row gap-3 mb-6 items-start sm:items-center justify-between"><div class="relative w-full h-[46px] bg-white border border-[#DCE8F2] rounded-xl flex items-center justify-between px-4 transition-all focus-within:border-[#0284C7] shadow-xs"><span class="text-[#0369A1]" aria-hidden="true">⌕</span><input data-search type="search" aria-label="Pesquisar produtos" placeholder="Pesquisar produtos, palavras-chave..." class="w-full h-full bg-transparent outline-none px-3 text-base sm:text-xs text-[#0B1728] placeholder:text-[#64748B]"></div><label class="flex items-center gap-2 text-xs text-[#475E73] shrink-0">Ordenar por:<select data-order class="h-11 px-3 border border-[#DCE8F2] rounded-xl text-xs bg-white text-[#0B1728]"><option value="default">Relevância</option><option value="low">Menor preço</option><option value="high">Maior preço</option><option value="name">Nome</option></select></label></div><p data-results class="text-xs text-[#475E73] mb-3"></p><div data-grid class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6"></div><p data-empty hidden class="text-[#475E73] text-sm py-6">Nenhum produto encontrado.</p></div></div></div>';
+      hero.append(shell);
+      shell.querySelector("[data-top]").addEventListener("click",()=>window.scrollTo({top:0}));
+    }
+    const controls=shell.querySelector("[data-categories]");
+    const categories=[...new Set(rows.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+    if(catalogCategory&&!categories.includes(catalogCategory))catalogCategory="";
+    controls.replaceChildren();
+    const buttonStyle="ed-filter-btn ed-glass-chip w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs font-semibold font-titleFont text-[#475E73] cursor-pointer transition-all";
+    for(const name of ["",...categories]){
+      const b=document.createElement("button");b.type="button";b.className=buttonStyle;
+      const label=document.createElement("span");label.textContent=name||"Todas as categorias";
+      const count=document.createElement("span");count.textContent=String(name?rows.filter(p=>p.category===name).length:rows.length);
+      b.append(label,count);b.dataset.cat=name;b.addEventListener("click",()=>{catalogCategory=name;draw()});controls.append(b);
+    }
+    const search=shell.querySelector("[data-search]"),order=shell.querySelector("[data-order]"),stock=shell.querySelector("[data-stock]");
+    search.value=catalogQuery;order.value=catalogOrder;
+    function draw(){
+      const normalized=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const q=normalized(catalogQuery.trim());
+      let selected=rows.filter(p=>(!catalogCategory||p.category===catalogCategory)&&(!stock.checked||!p.soldout)&&(!q||normalized([p.name,p.category,p.description].join(" ")).includes(q)));
+      if(catalogOrder==="low"||catalogOrder==="high")selected.sort((a,b)=>a.current===null?1:b.current===null?-1:catalogOrder==="low"?a.current-b.current:b.current-a.current);
+      else if(catalogOrder==="name")selected.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+      const grid=shell.querySelector("[data-grid]");grid.replaceChildren(...selected.map(sectionCard));
+      shell.querySelector("[data-total]").textContent=rows.length+" produtos carregados";
+      shell.querySelector("[data-count]").textContent=rows.length+" itens";
+      shell.querySelector("[data-results]").textContent=selected.length+" de "+rows.length+" produtos";
+      shell.querySelector("[data-empty]").hidden=selected.length!==0;
+      for(const b of controls.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.cat===catalogCategory));
+    }
+    search.oninput=()=>{catalogQuery=search.value;draw()};
+    order.onchange=()=>{catalogOrder=order.value;draw()};
+    stock.onchange=draw;
+    draw();
+    // Hide only product cards for which a real, usable replacement was built.
+    for(const el of document.querySelectorAll(".mael-v16-product-card")){
+      const p=cardRecord(el);el.classList.toggle("mael-v32-replaced",!!p&&unique.has(p.key));
+    }
+    root.setAttribute("data-mael-v32-catalog","1");
+  }
+  function renderOriginalChrome(hero){
+    const header=document.querySelector("header,[role='banner']");
+    const actions=hero.querySelector(".mael-v32-native-actions");
+    if(!actions||actions.childElementCount)return;
+    // Mirror native links, never guess a cart or account URL.
+    for(const a of header?.querySelectorAll("a[href]")||[]){
+      const raw=a.getAttribute("href")||"";
+      try{
+        const u=new URL(raw,location.origin);
+        if(u.origin!==location.origin||!/^\/(?:cart|carrinho|account|conta|login|profile|perfil|orders|pedidos)(?:\/|$)/i.test(u.pathname))continue;
+        const link=document.createElement("a");link.href=u.href;link.className="relative p-2 text-[#0B1728] hover:bg-[#E8F4FB] rounded-lg transition-colors cursor-pointer";
+        link.textContent=/cart|carrinho/i.test(u.pathname)?"Carrinho":/orders|pedidos/i.test(u.pathname)?"Pedidos":"Conta";actions.append(link);
+      }catch{}
+    }
+  }
   function sync(){
     styleNative();
     if(classifyRoute()==="catalog")collectProducts();
     let hero=document.getElementById("mael-preview-home");
-    if(!isPreview()){root.removeAttribute("data-mael-preview");hero?.remove();document.getElementById("mael-v21-offers")?.remove();document.getElementById("mael-v25-highlights")?.remove();highlightSignature="";document.getElementById("mael-v22-delivery")?.remove();offerSignature="";clearTimer();slides=[];signature="";return;}
+    if(!isPreview()){root.removeAttribute("data-mael-preview");root.removeAttribute("data-mael-v32-catalog");catalogSignature="";hero?.remove();document.getElementById("mael-v21-offers")?.remove();document.getElementById("mael-v25-highlights")?.remove();highlightSignature="";document.getElementById("mael-v22-delivery")?.remove();offerSignature="";clearTimer();slides=[];signature="";return;}
     root.setAttribute("data-mael-preview","1");
     updateNativeSections();
     const mount=document.getElementById("mael-hero-mount");
     const nativeHome=document.querySelector(".sc-bce61202-0.eqzQsx")||document.querySelector(".sc-bce61202-0");
-    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);else if(!mount&&nativeHome&&!nativeHome.contains(hero))nativeHome.prepend(hero);updateCoverflow(hero);updateOfferNav();updateHelp(hero);return;}
+    if(hero){if(mount&&hero.parentElement!==mount)mount.appendChild(hero);else if(!mount&&nativeHome&&!nativeHome.contains(hero))nativeHome.prepend(hero);updateCoverflow(hero);updateOfferNav();updateHelp(hero);renderOriginalChrome(hero);renderOriginalCatalog(hero);return;}
     if(mounts>=8)return;
     const main=document.querySelector("main,[role='main']");
     const footer=document.querySelector("footer,[role='contentinfo']");
@@ -692,6 +767,7 @@
     updateCoverflow(hero);
     updateOfferNav();
     updateHelp(hero);
+    renderOriginalChrome(hero);renderOriginalCatalog(hero);
   }
   function start(){
     if(location.hostname!=="88u23u8ifj.erbystores.com")return;
@@ -715,7 +791,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V29 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V32 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
