@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T11:36:50.528687+00:00",
+  "updated_at": "2026-11-30T21:07:40.440362+00:00",
   "products": [
     {
       "name": "🔴 SKY+ TV 🔴",
@@ -40,6 +40,28 @@
       "name": "🟢 PREMIERE PLAY",
       "image": null,
       "href": "/product/17570969087865601074179518305492"
+    }
+  ],
+  "categories": [
+    {
+      "name": "🟣 ASSINATURA STREAMING 🟣",
+      "href": "/category/175607600014779441524179747929159985",
+      "count": 18
+    },
+    {
+      "name": "Teste MAEL 269364",
+      "href": "/category/1795974925347166911475488198560",
+      "count": 6
+    },
+    {
+      "name": "🔞 CONTEÚDO ADULTO 🔞",
+      "href": "/category/17560761484820064518056653074114",
+      "count": 1
+    },
+    {
+      "name": "💻 FERRAMENTAS💻",
+      "href": "/category/17612381319120780124126962793",
+      "count": 6
     }
   ]
 }
