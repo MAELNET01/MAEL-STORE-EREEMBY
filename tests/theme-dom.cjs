@@ -14,9 +14,13 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
  await new Promise(r=>setTimeout(r,150));
  assert.equal(d.querySelectorAll("#mael-preview-home").length,1);
  assert.equal(d.querySelectorAll(".mael-v16-product-card").length,2);
+ assert.equal(d.querySelectorAll(".mael-v23-product").length,2);
+ assert.equal(d.querySelector(".mael-v23-discount").textContent,"-50%");
+ assert.equal(d.querySelectorAll(".mael-v23-tray").length,2);
  assert.equal(d.querySelectorAll("#mael-v21-offers .mael-v21-offer-link").length,1);
  assert.ok(d.querySelector("#mael-v22-delivery"));
  button.click();assert.equal(clicked,1);
+ [...d.querySelectorAll(".mael-v23-tray button")].find(b=>b.textContent.includes("Comprar")).click();assert.equal(clicked,2);
  d.querySelector("article strong").textContent="R$ 25,00";
  await new Promise(r=>setTimeout(r,120));
  assert.equal(d.querySelector("#mael-v21-offers"),null);
@@ -29,5 +33,5 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
  assert.equal(d.querySelector(".mael-v22-cart"),null);
  assert.equal(d.querySelector("article button"),button);
  console.log("OK: Home, cards, oferta real, atualizacao de preco, FAQ, carrinho, checkout isolado e evento nativo");
- }finally{w.close();}
+ }finally{await new Promise(r=>setTimeout(r,80));w.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
