@@ -31,8 +31,8 @@
 /* V25: reference storefront sections, real native product metadata and actions. */
 (() => {
   "use strict";
-  if (window.__maelThemeV41) return;
-  window.__maelThemeV41 = true;
+  if (window.__maelThemeV42) return;
+  window.__maelThemeV42 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -321,7 +321,7 @@
     clearDetailExtras();
     clearUnifiedCards();
     for(const el of nativeMarked){
-      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19|20|21|22|23|25|40)-/.test(cls))el.classList.remove(cls);
+      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19|20|21|22|23|25|40|42)-/.test(cls))el.classList.remove(cls);
     }
     for(const el of document.querySelectorAll("[data-mael-card-extra]"))el.remove();
     nativeMarked.clear();
@@ -907,6 +907,17 @@
     for(const el of document.querySelectorAll(".mael-v32-replaced"))el.classList.remove("mael-v32-replaced");
     styleNative();
     syncUnifiedCards();
+    if(["home","catalog"].includes(classifyRoute())){
+      const main=document.querySelector("main,[role='main']");
+      if(main)mark(main,"mael-v42-shell");
+      for(const grid of document.querySelectorAll(".mael-v16-product-grid,.mael-v16-category-grid")){
+        for(let n=grid.parentElement;n&&n!==document.body&&n!==main;n=n.parentElement){
+          if(n.matches("header,footer,nav,form,dialog,[role='dialog'],[aria-modal='true']"))break;
+          if(n.querySelector("form,dialog,[role='dialog']"))break;
+          mark(n,"mael-v42-shell");
+        }
+      }
+    }
     preparePanels();
     renderFloatingActions();
     if(classifyRoute()==="catalog")collectProducts();
