@@ -28,11 +28,11 @@
 
 
 
-/* V20: native product details and reference glass hero. */
+/* V21: real native offers, original cart and route cleanup. */
 (() => {
   "use strict";
-  if (window.__maelThemeV20) return;
-  window.__maelThemeV20 = true;
+  if (window.__maelThemeV21) return;
+  window.__maelThemeV21 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -40,7 +40,7 @@
   const findCatalog=()=>document.getElementById("COMPONENT_PRODUCTS_CARDS")||document.getElementById("mael-native-products");
   const findCategories=()=>document.getElementById("COMPONENT_CATEGORYS_CARDS_ALL")||document.getElementById("mael-native-categories");
   function navigate(kind){
-    if(kind==="offers"){const offer=document.querySelector(".mael-v18-offer");if(offer){offer.scrollIntoView({block:"center",behavior:"auto"});return;}}
+    if(kind==="offers"){const offer=document.getElementById("mael-v21-offers")||document.querySelector(".mael-v18-offer");if(offer){offer.scrollIntoView({block:"center",behavior:"auto"});return;}}
     const target=kind==="categories"?findCategories():findCatalog();
     if(target && target.getClientRects().length && (target.textContent.trim() || target.querySelector("a,img,button"))){
       target.scrollIntoView({block:"start",behavior:"auto"});return;
@@ -105,7 +105,7 @@
     const area=document.getElementById("mael-native-products")||document.querySelector(".sc-bce61202-0")||document;
     const candidates=[...new Set([...area.querySelectorAll("a[href]"),...document.querySelectorAll("a[href]")])];
     const productPath=/^\/(?:product|produto|products|produtos)\/[^/]+(?:\/[^/]+)?\/?$/i;
-    const ignored="#mael-preview-home,header,footer,nav,[role='dialog']";
+    const ignored="#mael-preview-home,#mael-v21-offers,header,footer,nav,[role='dialog']";
     function productURL(link){
       try{const u=new URL(link.getAttribute("href"),location.origin);return u.origin===location.origin&&productPath.test(u.pathname)?u:null;}catch{return null;}
     }
@@ -264,7 +264,7 @@
   }
   function resetNative(){
     for(const el of nativeMarked){
-      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19|20)-/.test(cls))el.classList.remove(cls);
+      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19|20|21)-/.test(cls))el.classList.remove(cls);
     }
     nativeMarked.clear();
     delete root.dataset.maelStorePage;
@@ -277,23 +277,62 @@
     const cents=Number(match[1].replace(/\./g,""))*100+Number(match[2]);
     return Number.isSafeInteger(cents)&&cents>0?cents:null;
   }
-  function markOffer(card){
+  function offerPrices(card){
     const previous=[...card.querySelectorAll("del,s,[data-compare-price]")].map(money).filter(x=>x!==null);
     const current=[...card.querySelectorAll("span,strong,b,p,[data-price]")].filter(el=>!el.children.length&&!el.closest("del,s,[data-compare-price]")).map(money).filter(x=>x!==null);
     const old=[...new Set(previous)],now=[...new Set(current)];
-    const valid=old.length===1&&now.length===1&&old[0]>now[0];
+    return old.length===1&&now.length===1&&old[0]>now[0]?{old:old[0],now:now[0]}:null;
+  }
+  function markOffer(card){
+    const valid=!!offerPrices(card);
     if(valid)mark(card,"mael-v18-offer");else card.classList.remove("mael-v18-offer");
     for(const el of card.querySelectorAll("del,s,[data-compare-price]"))if(money(el)!==null)mark(el,"mael-v18-old-price");
   }
+  let offerSignature="";
   function updateOfferNav(){
-    const nav=document.querySelector("#mael-preview-home .mael-nav");
+    const hero=document.getElementById("mael-preview-home");
+    const nav=hero?.querySelector(".mael-nav");
     if(!nav)return;
-    const has=!!document.querySelector(".mael-v18-offer");
+    const items=new Map();
+    for(const card of document.querySelectorAll(".mael-v16-product-card.mael-v18-offer")){
+      if(!eligible(card)||card.closest("[hidden],[aria-hidden='true']"))continue;
+      const prices=offerPrices(card);
+      if(!prices)continue;
+      const links=[...(card.matches("a[href]")?[card]:[]),...card.querySelectorAll("a[href]")].filter(a=>nativeHref(a)?.type==="product");
+      const keys=[...new Set(links.map(a=>nativeHref(a).path))];
+      if(keys.length!==1||items.has(keys[0]))continue;
+      const title=card.querySelector("h2,h3,h4,[data-product-name]");
+      const name=(title?.textContent||"").trim();
+      if(!name||/\[teste\]|mael-teste/i.test(name))continue;
+      items.set(keys[0],{href:links[0].href,name:name.slice(0,160),...prices});
+      if(items.size>=8)break;
+    }
+    const records=[...items.values()];
     let button=nav.querySelector("[data-go='offers']");
-    if(has&&!button){
-      button=document.createElement("button");button.type="button";button.dataset.go="offers";button.textContent="Ofertas";
-      nav.append(button);
-    }else if(!has&&button)button.remove();
+    let section=document.getElementById("mael-v21-offers");
+    if(!records.length){
+      button?.remove();section?.remove();offerSignature="";return;
+    }
+    if(!button){
+      button=document.createElement("button");button.type="button";button.dataset.go="offers";button.textContent="Ofertas";nav.append(button);
+    }
+    const next=JSON.stringify(records);
+    if(section&&next===offerSignature)return;
+    offerSignature=next;
+    section?.remove();
+    section=document.createElement("section");section.id="mael-v21-offers";section.setAttribute("aria-labelledby","mael-v21-offers-title");
+    const title=document.createElement("h2");title.id="mael-v21-offers-title";title.textContent="Ofertas";
+    const grid=document.createElement("div");grid.className="mael-v21-offer-grid";
+    const format=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+    for(const p of records){
+      const link=document.createElement("a");link.className="mael-v21-offer-link";link.href=p.href;
+      const name=document.createElement("h3");name.textContent=p.name;
+      const old=document.createElement("del");old.textContent=format.format(p.old/100);
+      const now=document.createElement("strong");now.textContent=format.format(p.now/100);
+      const action=document.createElement("span");action.className="mael-v21-offer-action";action.textContent="Ver produto";
+      link.append(name,old,now,action);grid.append(link);
+    }
+    section.append(title,grid);hero.after(section);
   }
   function classifyRoute(){
     const path=location.pathname.replace(/\/+$/,"")||"/";
@@ -313,7 +352,7 @@
     return null;
   }
   function eligible(el){
-    return !el.closest("#mael-preview-home,header,footer,nav,[role='dialog'],dialog,form,[aria-modal='true']");
+    return !el.closest("#mael-preview-home,#mael-v21-offers,header,footer,nav,[role='dialog'],dialog,form,[aria-modal='true']");
   }
   let lastStyledRoute="";
   function styleHeader(header){
@@ -384,6 +423,7 @@
       if(!card.querySelector("img,h2,h3,h4,[data-product-name]")||card.querySelector("form,input,select")||!eligible(card))continue;
       if(!cards.has(card))cards.set(card,ref.type);
     }
+    for(const node of nativeMarked){if(node.matches(".mael-v16-product-card,.mael-v16-category-card")&&!cards.has(node))node.classList.remove("mael-v16-product-card","mael-v16-category-card","mael-v18-offer");}
     for(const [card,type] of cards){
       mark(card,type==="product"?"mael-v16-product-card":"mael-v16-category-card");
       const img=card.querySelector("img");
@@ -419,7 +459,7 @@
     styleNative();
     if(classifyRoute()==="catalog")collectProducts();
     let hero=document.getElementById("mael-preview-home");
-    if(!isPreview()){root.removeAttribute("data-mael-preview");hero?.remove();clearTimer();slides=[];signature="";return;}
+    if(!isPreview()){root.removeAttribute("data-mael-preview");hero?.remove();document.getElementById("mael-v21-offers")?.remove();offerSignature="";clearTimer();slides=[];signature="";return;}
     root.setAttribute("data-mael-preview","1");
     updateNativeSections();
     const mount=document.getElementById("mael-hero-mount");
@@ -453,7 +493,7 @@
       if(queued)return;queued=true;
       requestAnimationFrame(()=>{queued=false;sync();});
     });
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
     window.addEventListener("popstate",sync);
     window.addEventListener("pageshow",sync);
     document.addEventListener("load",ev=>{if(ev.target instanceof HTMLImageElement&&!ev.target.closest("#mael-preview-home"))sync();},true);
@@ -463,7 +503,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V20 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V21 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
