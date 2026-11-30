@@ -276,23 +276,6 @@ html[data-mael-store-page] .mael-v23-product .mael-v23-media-wrap,html[data-mael
 @media(max-width:767px){#mael-coverflow .mael-cover-card[data-distance="2"]{visibility:hidden;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){#mael-coverflow .mael-cover-card,#mael-coverflow .mael-cover-dot{transition:none!important}}
 
-/* V32 integration: original catalogue is inside the existing scoped root. */
-#mael-preview-home .mael-v32-nav-shell{min-height:80px;gap:12px;background:#fff;border-bottom:1px solid #dce8f2}
-#mael-preview-home .mael-v32-nav-shell .mael-nav{border:0;padding:0;gap:4px}
-#mael-preview-home .mael-v32-nav-shell .mael-nav button{white-space:nowrap}
-#mael-preview-home #mael-v32-catalog .mael-v25-card{min-width:0}
-#mael-preview-home #mael-v32-catalog .mael-v25-media{position:relative;aspect-ratio:1;overflow:hidden}
-#mael-preview-home #mael-v32-catalog .mael-v25-tray{left:0;right:0;bottom:-150px;transform:none;visibility:hidden;transition:bottom .3s,visibility .3s}
-#mael-preview-home #mael-v32-catalog .mael-v25-card:is(:hover,:focus-within) .mael-v25-tray{bottom:0;visibility:visible}
-#mael-preview-home #mael-v32-catalog .mael-v25-image-link{position:static;inset:auto}
-#mael-preview-home #mael-v32-catalog .mael-v25-buy{background:#0b1728;color:white}
-#mael-preview-home #mael-v32-catalog .mael-v25-buy:hover{background:#0369a1}
-#mael-preview-home .mael-v32-filter-glow{background:radial-gradient(circle at 18% 12%,#38bdf857,transparent 48%),radial-gradient(circle at 86% 42%,#14b8a647,transparent 50%),radial-gradient(circle at 22% 84%,#10b98147,transparent 52%),linear-gradient(#e0f2fe8c,#ecfdf573)}
-#mael-preview-home #mael-v32-catalog [data-categories] button[aria-pressed=true]{background:#e8f4fb;border-color:#0284c7;color:#0369a1}
-html[data-mael-v32-catalog="1"] .mael-v32-replaced{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important}
-@media(max-width:767px){#mael-preview-home .mael-v32-nav-shell{flex-wrap:wrap;justify-content:center;padding-block:12px}#mael-preview-home .mael-v32-nav-shell .mael-nav{order:3;width:100%;overflow:auto;justify-content:flex-start}#mael-preview-home #mael-v32-catalog .mael-v25-tray{display:none}}
-@media(prefers-reduced-motion:reduce){#mael-preview-home #mael-v32-catalog .mael-v25-tray{transition:none}}
-
 /* V33 — three original header bands. Native commerce remains the source of truth. */
 #mael-preview-home .mael-v33-chrome{width:100%;position:relative;z-index:45;font-family:"DM Sans",sans-serif}
 #mael-preview-home .mael-v33-chrome [hidden]{display:none!important}
