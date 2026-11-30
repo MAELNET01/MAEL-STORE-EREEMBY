@@ -475,3 +475,84 @@ html[data-mael-store-page="product"] :is(.mael-v40-action,.mael-v40-field):focus
  .mael-v36-unified .mael-v36-badge-left{left:5px}
  .mael-v36-unified .mael-v36-badge-right{right:5px}
 }
+
+/* V42: dedicated phone layout. Full-width shell; keep desktop and native checkout untouched. */
+@media(max-width:767px){
+ html[data-mael-store-page="home"],html[data-mael-store-page="catalog"],html[data-mael-store-page="product"]{width:100%;max-width:100%;min-width:0}
+ html:is([data-mael-store-page="home"],[data-mael-store-page="catalog"],[data-mael-store-page="product"]) body{width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important}
+ html[data-mael-store-page] .mael-v42-shell{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;margin-inline:0!important;padding-inline:0!important}
+ html[data-mael-store-page] :is(#mael-home-native,#mael-hero-mount,#mael-native-products,#mael-native-categories,#mael-preview-home,#mael-v25-highlights,#mael-v21-offers,#mael-v22-delivery){box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;margin-inline:0!important}
+ html[data-mael-store-page] :is(#mael-native-products,#mael-native-categories,#mael-v25-highlights,#mael-v21-offers,#mael-v22-delivery){padding-inline:12px!important}
+ #mael-preview-home :is(.mael-v33-chrome,.mael-v33-top,.mael-v33-main,.mael-v33-tools,.mael-v33-top-inner,.mael-v33-main-inner,.mael-v33-tools-inner,.hero,.mael-v31-hero-shell,.glass){box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;margin-inline:0!important}
+ #mael-preview-home .mael-v33-top-inner{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:2px 0;overflow:visible;font-size:10px}
+ #mael-preview-home .mael-v33-top-inner>div{min-width:0;white-space:normal;line-height:1.2}
+ #mael-preview-home .mael-v33-top-inner .mael-v33-top-icon{width:18px;height:18px}
+ #mael-preview-home .mael-v33-main-inner{display:flex!important;flex-direction:column;align-items:stretch;height:auto;padding:10px 12px!important;gap:6px}
+ #mael-preview-home .mael-v33-brand{align-self:flex-start;max-width:100%;min-width:0}
+ #mael-preview-home .mael-v33-main .mael-nav{display:flex!important;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-inline:contain;max-width:100%;width:100%;gap:4px}
+ #mael-preview-home .mael-v33-main .mael-nav button{flex:0 0 auto;white-space:nowrap;font-size:12px}
+ #mael-preview-home .mael-v33-chrome [hidden]{display:none!important}
+ #mael-preview-home .mael-v33-tools-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;height:auto;padding:10px 12px!important;gap:8px}
+ #mael-preview-home .mael-v33-category{min-width:0;width:100%;grid-column:1}
+ #mael-preview-home .mael-v33-category-button{min-width:0;width:100%;padding:6px 8px;gap:4px;font-size:11px;white-space:normal;text-align:left}
+ #mael-preview-home .mael-v33-category-button svg{flex:none;width:16px;height:16px}
+ #mael-preview-home .mael-v33-category-list{min-width:0;width:min(280px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+ #mael-preview-home .mael-v33-actions{grid-column:2;min-width:0;gap:4px}
+ #mael-preview-home .mael-v33-account,#mael-preview-home .mael-v33-cart{width:44px;min-width:44px;min-height:44px;padding:6px!important;justify-content:center;position:relative}
+ #mael-preview-home .mael-v33-account>span:nth-child(2),#mael-preview-home .mael-v33-account>svg,#mael-preview-home .mael-v33-cart>span:nth-child(2){display:none!important}
+ #mael-preview-home .mael-v33-cart-count{position:absolute;right:0;top:0;width:16px;height:16px;font-size:9px}
+ #mael-preview-home .mael-v33-search{grid-column:1/-1;grid-row:2;width:100%!important;max-width:none!important;min-width:0;margin:0}
+ #mael-preview-home .mael-v33-search input{width:100%;min-width:0}
+ #mael-preview-home .hero{padding:10px 8px!important}
+ #mael-preview-home .mael-v31-hero-shell{padding:0!important}
+ #mael-preview-home .glass{padding:16px 10px 10px!important;border-radius:18px!important}
+ #mael-preview-home .mael-original-heading{max-width:100%;min-width:0}
+ #mael-preview-home .mael-original-heading h1{font-size:clamp(20px,5.8vw,26px)!important;line-height:1.2;overflow-wrap:anywhere}
+ #mael-preview-home .mael-v26-tag{max-width:100%;font-size:9px;letter-spacing:.08em}
+ #mael-preview-home .mael-v26-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+ #mael-preview-home .mael-v26-controls button{max-width:100%;min-height:40px;white-space:normal;text-align:center;font-size:11px;padding:8px}
+ /* A centered, flat carousel is deliberate on phones: no overlapping desktop 3D cards. */
+ #mael-coverflow{width:100%!important;max-width:none!important;min-width:0!important;margin:12px auto 0}
+ #mael-coverflow .mael-cover-stage{position:relative;display:flex!important;align-items:center;justify-content:center;height:auto!important;min-height:276px;overflow:hidden!important;perspective:none!important;padding:0;box-sizing:border-box}
+ #mael-coverflow .mael-cover-card:not([data-active="true"]){display:none!important}
+ #mael-coverflow .mael-cover-card[data-active="true"]{position:relative!important;inset:auto!important;transform:none!important;width:min(220px,calc(100% - 74px))!important;height:276px!important;max-width:100%;margin:0!important;opacity:1!important;visibility:visible!important}
+ #mael-coverflow .mael-v26-media img{width:100%;height:100%;object-fit:contain!important}
+ #mael-coverflow .mael-cover-body{min-width:0;padding:10px}
+ #mael-coverflow .mael-cover-body h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #mael-coverflow .mael-v26-actions{gap:5px}
+ #mael-coverflow .mael-cover-cta{min-height:36px;min-width:0}
+ #mael-coverflow .mael-v26-info{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px}
+ #mael-coverflow .mael-cover-arrow{top:116px;width:38px;height:38px}
+ #mael-coverflow .mael-cover-arrow.left{left:0}
+ #mael-coverflow .mael-cover-arrow.right{right:0}
+ #mael-coverflow .mael-cover-dots{flex-wrap:wrap;gap:2px}
+ #mael-coverflow .mael-cover-dot{margin:6px 4px}
+ /* Every recognized catalog grid shares identical dimensions and button alignment. */
+ html[data-mael-store-page] :is(.mael-v16-product-grid,.mael-v16-category-grid),.mael-v25-section .mael-v25-grid{width:100%!important;max-width:none!important;min-width:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+ .mael-v25-section .mael-v36-unified{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;display:flex;flex-direction:column}
+ .mael-v25-section .mael-v36-unified .mael-v25-media{flex:none;aspect-ratio:1;width:100%;height:auto}
+ .mael-v25-section .mael-v36-unified .mael-v25-body{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px}
+ .mael-v36-unified .mael-v36-mobile{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+ .mael-v36-unified .mael-v36-mobile a{height:35px;min-height:35px;max-height:35px;font-size:13px;line-height:17.5px}
+ .mael-v36-unified .mael-v36-mobile p{max-height:30px;overflow:hidden}
+ .mael-v36-unified .mael-v36-price-line{margin-top:4px;min-height:20px;gap:3px}
+ .mael-v25-section .mael-v36-unified .mael-v25-actions{margin-top:auto;min-width:0;gap:5px}
+ .mael-v25-section .mael-v36-unified .mael-v25-buy{min-width:0;min-height:44px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+ .mael-v25-section .mael-v36-unified .mael-v36-info{flex:0 0 40px;width:40px;min-width:40px;height:44px}
+ .mael-v36-unified :is(.mael-v25-discount,.mael-v25-duration){max-width:100%;font-size:9px;line-height:1.2;padding:5px}
+ .mael-v36-unified .mael-v36-badge-left,.mael-v36-unified .mael-v36-badge-right{max-width:45%;top:6px}
+ .mael-v36-unified .mael-v36-badge-left{left:6px}
+ .mael-v36-unified .mael-v36-badge-right{right:6px}
+ html[data-mael-store-page="product"] .mael-v40-detail{width:100%!important;max-width:none!important;min-width:0!important;padding:12px!important}
+ html[data-mael-store-page="product"] .mael-v40-layout{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+ #mael-v39-floating{right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-width:359px){
+ #mael-preview-home .mael-v33-top-inner{font-size:9px;gap:3px}
+ #mael-preview-home .mael-v33-tools-inner{padding-inline:8px!important;gap:5px}
+ html[data-mael-store-page] :is(#mael-native-products,#mael-native-categories,#mael-v25-highlights,#mael-v21-offers){padding-inline:8px!important}
+ html[data-mael-store-page] :is(.mael-v16-product-grid,.mael-v16-category-grid),.mael-v25-section .mael-v25-grid{gap:7px!important}
+ .mael-v25-section .mael-v36-unified .mael-v25-body{padding:6px}
+ .mael-v25-section .mael-v36-unified .mael-v25-buy{font-size:10px}
+ .mael-v25-section .mael-v36-unified .mael-v36-info{flex-basis:36px;width:36px;min-width:36px}
+}
