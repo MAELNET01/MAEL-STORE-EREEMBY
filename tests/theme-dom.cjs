@@ -6,6 +6,17 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
 (async()=>{
  const dom=new JSDOM(fixture,{url:"https://88u23u8ifj.erbystores.com/",runScripts:"outside-only",pretendToBeVisual:true});
  const w=dom.window,d=w.document;
+ const observers=[],frames=new Set();
+ const NativeObserver=w.MutationObserver;
+ w.MutationObserver=class extends NativeObserver{
+   constructor(callback){super(callback);observers.push(this);}
+ };
+ const requestFrame=w.requestAnimationFrame.bind(w),cancelFrame=w.cancelAnimationFrame.bind(w);
+ w.requestAnimationFrame=callback=>{
+   const id=requestFrame(time=>{frames.delete(id);callback(time);});
+   frames.add(id);return id;
+ };
+ w.cancelAnimationFrame=id=>{frames.delete(id);cancelFrame(id);};
  try{
  w.matchMedia=()=>({matches:true,addEventListener(){}});
  w.fetch=async()=>{throw new Error("offline fixture");};
@@ -33,5 +44,11 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
  assert.equal(d.querySelector(".mael-v22-cart"),null);
  assert.equal(d.querySelector("article button"),button);
  console.log("OK: Home, cards, oferta real, atualizacao de preco, FAQ, carrinho, checkout isolado e evento nativo");
- }finally{await new Promise(r=>setTimeout(r,80));w.close();}
+ }finally{
+   // Stop DOM observers before closing: jsdom close mutates the document.
+   for(const observer of observers)observer.disconnect();
+   for(const id of frames)cancelFrame(id);
+   frames.clear();
+   w.close();
+ }
 })().catch(e=>{console.error(e);process.exitCode=1;});
