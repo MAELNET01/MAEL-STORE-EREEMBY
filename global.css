@@ -323,3 +323,43 @@ html[data-mael-store-page] .mael-v16-product-grid{gap:clamp(12px,2.25vw,36px)!im
 #mael-coverflow .mael-cover-dot[aria-current=true]{width:30px}
 @media(max-width:700px){#mael-preview-home .glass{padding:18px 10px;border-radius:24px}#mael-preview-home .mael-v26-controls :is(.cta,.mael-v22-secondary){font-size:11px;padding:9px 12px}#mael-preview-home .mael-v26-subtitle{font-size:12px}#mael-coverflow .mael-cover-stage{height:286px}#mael-coverflow .mael-cover-card{width:186px;height:272px}#mael-coverflow .mael-cover-arrow{width:34px;height:34px;top:126px}#mael-coverflow .mael-cover-card[data-distance="2"]{visibility:hidden;pointer-events:none}#mael-coverflow .mael-cover-dots{gap:9px}}
 @media(prefers-reduced-motion:reduce){#mael-coverflow :is(.mael-cover-card,.mael-cover-arrow,.mael-cover-dot,.mael-v26-media img){transition:none!important}}
+
+/* V27 — reference palette verified against the supplied CSS and screenshot.
+   The underlying photographic artwork is not replaced by a third-party URL. */
+#mael-preview-home .hero{
+  background-color:#06121e;
+  background-image:linear-gradient(180deg,rgba(6,17,28,.16) 0%,rgba(6,17,28,.08) 50%,rgba(6,17,28,.28) 100%),
+    radial-gradient(ellipse 68% 60% at 26% 24%,rgba(56,189,248,.20) 0%,transparent 65%),
+    radial-gradient(ellipse 60% 56% at 78% 72%,rgba(52,211,153,.16) 0%,transparent 65%),
+    linear-gradient(112deg,#020f21 0%,#052530 34%,#061c2a 67%,#011724 100%);
+  border-bottom-color:#143047;
+}
+#mael-preview-home .hero::after{background-color:#06b6d4;background-image:linear-gradient(90deg,#38bdf8 0%,#14b8a6 52%,#10b981 100%);opacity:.85}
+#mael-preview-home .vault-art{opacity:.92}
+#mael-preview-home .glass{
+  color:#fff;background-color:#0814229e;
+  background-image:radial-gradient(ellipse at 95% 45%,#045348b3 0%,transparent 55%),radial-gradient(ellipse at 7% 45%,#102f3370 0%,transparent 55%),linear-gradient(145deg,#ffffff24 0%,#bae6fd0f 42%,#08162447 100%);
+  border:1px solid #ffffff47;
+  box-shadow:inset 0 1.5px #ffffff70,inset 1px 0 #fff3,inset 0 -1.5px #38bdf82e,0 24px 60px -12px #040c168c;
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  #mael-preview-home .glass{background-color:#06111d5c;background-image:radial-gradient(ellipse at 96% 45%,#045348ae,transparent 56%),radial-gradient(ellipse at 7% 43%,#102f3360,transparent 55%),linear-gradient(180deg,#06111d8f 0%,#08162461 46%,#06121e47 100%);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+}
+#mael-preview-home .glass h1{color:#fff;text-shadow:0 2px 12px #040c1673}
+#mael-preview-home .mael-v26-subtitle{color:#fffffff2;text-shadow:0 1px 6px #040c1666}
+#mael-preview-home :is(.mael-v26-tag,.mael-v26-controls .mael-v22-secondary){color:#f0f9ff;background-color:#0b1f315c;border-color:#ffffff57;-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}
+#mael-preview-home .mael-v26-controls .mael-v22-secondary:hover{background-color:#ffffff33;border-color:#ffffff80}
+#mael-preview-home .cta,#mael-coverflow .mael-v26-actions .mael-cover-cta,#mael-coverflow .mael-v26-badge,.mael-v25-section .mael-v25-discount:not(.soldout),.mael-v25-section .mael-v25-promo,html[data-mael-store-page] .mael-v23-product .mael-v23-discount{
+  background-color:#0369a1;background-image:linear-gradient(90deg,#0369a1 0%,#0f766e 52%,#15803d 100%);color:#fff
+}
+#mael-preview-home .cta:hover,#mael-coverflow .mael-v26-actions .mael-cover-cta:hover{background-color:#025a8a;background-image:linear-gradient(90deg,#025a8a 0%,#0d655e 52%,#126e34 100%);filter:none}
+#mael-coverflow .mael-cover-stage{background:transparent}
+#mael-coverflow .mael-cover-card{background:#fff;color:#0b1728;border-color:#d5e3f1}
+#mael-coverflow .mael-cover-card[data-active=true]{border-color:#38bdf8}
+#mael-coverflow .mael-v26-media{background:#d5dce3}
+#mael-coverflow .mael-cover-arrow{background:#f2f4f5;color:#0b1728;border-color:#d5e3f1}
+#mael-coverflow .mael-cover-dot{background:#ffffff59;border-color:#ffffff40}
+#mael-coverflow .mael-cover-dot[aria-current=true]{background:linear-gradient(90deg,#0369a1 0%,#0f766e 52%,#15803d 100%);border-color:#38bdf8}
+#mael-coverflow .mael-v26-price-row strong,.mael-v25-section .mael-v25-price,#mael-v21-offers.mael-v25-section .mael-v25-price{color:#047857}
+#mael-coverflow .mael-cover-body h3,.mael-v25-section .mael-v25-name{color:#0b1728}
+@media(forced-colors:active){#mael-preview-home .glass{color:CanvasText;background:Canvas;border:1px solid CanvasText}#mael-preview-home .glass h1{color:CanvasText}}
