@@ -31,8 +31,8 @@
 /* V25: reference storefront sections, real native product metadata and actions. */
 (() => {
   "use strict";
-  if (window.__maelThemeV25) return;
-  window.__maelThemeV25 = true;
+  if (window.__maelThemeV26) return;
+  window.__maelThemeV26 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -69,7 +69,7 @@
           <g stroke="#e7c468" stroke-width="2" fill="none" opacity=".9"><path d="M500 470 560 487 560 535 630 552 630 580M725 530 790 505 790 558 870 530M610 270 680 260 715 330 840 308M110 520 240 470 290 385 365 340"/><circle cx="190" cy="160" r="32"/><circle cx="340" cy="270" r="24"/><circle cx="1020" cy="120" r="27"/><path d="M170 160h40m-20-20v40M340 246v48m-24-24h48"/></g>
           <g fill="none" stroke="#3de8c2" stroke-width="2"><rect x="70" y="90" width="104" height="110" rx="9" transform="rotate(-8 120 145)"/><rect x="210" y="260" width="102" height="82" rx="9"/><path d="M130 530v-76h28v76m20 0V413h30v117m20 0V360h30v170m20 0V310h30v220"/></g>
         </svg>
-        <div class="glass"><h1>Produtos Digitais</h1><button class="cta" type="button" data-go="products">Explorar Catálogo Completo <span aria-hidden="true">→</span></button><button class="mael-v22-secondary" type="button" data-go="delivery">Como Funciona a Entrega</button><button class="mael-v22-secondary mael-v25-pause" type="button" data-go="pause" aria-pressed="false">Ⅱ Pausar</button></div>
+        <div class="glass"><span class="mael-v26-tag">MAEL STORE • PRODUTOS DIGITAIS</span><h1>Explore nosso catálogo digital</h1><p class="mael-v26-subtitle">Confira os produtos, preços e condições disponíveis na loja.</p><div class="mael-v26-controls"><button class="cta" type="button" data-go="products">Explorar Catálogo Completo <span aria-hidden="true">→</span></button><button class="mael-v22-secondary" type="button" data-go="delivery">Como Funciona a Entrega</button><button class="mael-v22-secondary mael-v25-pause" type="button" data-go="pause" aria-pressed="false">Ⅱ Pausar</button></div></div>
       </section>`;
     el.addEventListener("click",ev=>{
       const b=ev.target.closest("button[data-go]");if(!b)return;
@@ -171,6 +171,14 @@
   function linkKey(href){try{const u=new URL(href,location.origin);return u.origin===location.origin?u.pathname.replace(/\/+$/,""):"";}catch{return "";}}
   function collectProducts(){
     const native=collectNativeProducts();
+    const details=new Map();
+    for(const card of document.querySelectorAll(".mael-v16-product-card")){
+      const p=cardRecord(card);if(p)details.set(linkKey(p.href),p);
+    }
+    const enrich=p=>{
+      const d=details.get(linkKey(p.href));
+      return d?{...p,image:d.image||p.image,price:d.current!==null?sectionFormat.format(d.current/100):p.price,oldPrice:d.old!==null?sectionFormat.format(d.old/100):"",discount:d.old&&d.current&&d.old>d.current?Math.round((d.old-d.current)*100/d.old):0,category:d.category,duration:d.duration,delivery:d.delivery,soldout:d.soldout,key:d.key,buy:d.kinds.some(k=>/^comprar(?: agora)?$/i.test(k))}:p;
+    };
     const images=new Map(localImages().map(p=>[linkKey(p.href),p]));
     for(const p of native)if(p.image)images.set(linkKey(p.href),{href:p.href,image:p.image});
     if(native.length)try{sessionStorage.setItem(imageCacheKey,JSON.stringify({time:Date.now(),items:[...images.values()].slice(-100)}));}catch{}
@@ -178,9 +186,9 @@
       const merged=feed.map(p=>({...p,image:p.image||images.get(linkKey(p.href))?.image||null}));
       const known=new Set(merged.map(p=>linkKey(p.href)));
       // Prefer images on public native cards to blank slots, never invent assets.
-      return [...merged.filter(p=>p.image),...native.filter(p=>p.image&&!known.has(linkKey(p.href))),...merged.filter(p=>!p.image)].slice(0,8);
+      return [...merged.filter(p=>p.image),...native.filter(p=>p.image&&!known.has(linkKey(p.href))),...merged.filter(p=>!p.image)].slice(0,8).map(enrich);
     }
-    return native.slice(0,8);
+    return native.slice(0,8).map(enrich);
   }
   function clearTimer(){if(timer!==null)clearInterval(timer);timer=null;}
   function schedule(){
@@ -206,7 +214,7 @@
       card.dataset.active=String(dist===0);
       card.setAttribute("aria-hidden",dist>2?"true":"false");
       card.tabIndex=dist===0?0:-1;
-      card.querySelector("a").tabIndex=dist===0?0:-1;
+      for(const control of card.querySelectorAll("a,button"))control.tabIndex=dist===0?0:-1;
     });
     carousel.querySelectorAll(".mael-cover-dot").forEach((dot,i)=>dot.setAttribute("aria-current",String(i===active)));
   }
@@ -226,14 +234,37 @@
     const stage=document.createElement("div");stage.className="mael-cover-stage";
     slides.forEach((product,i)=>{
       const card=document.createElement("div");card.className="mael-cover-card";
-      const link=document.createElement("a");link.href=product.href;
-      const img=product.image?document.createElement("img"):document.createElement("div");if(product.image){img.src=product.image;img.alt=product.name;img.decoding="async";img.addEventListener("error",()=>{const fallback=document.createElement("div");fallback.className="mael-cover-no-image";fallback.textContent=product.name;img.replaceWith(fallback);},{once:true});}else{img.className="mael-cover-no-image";img.textContent=product.name;img.style.cssText="flex:1;display:grid;place-items:center;padding:16px;background:linear-gradient(145deg,#0b1728,#0f766e);color:#fff;text-align:center;font-weight:700;overflow:hidden";}
+      card.setAttribute("role","group");card.setAttribute("aria-label",(i+1)+" de "+slides.length);
+      const media=document.createElement("div");media.className="mael-v26-media";
+      const fallback=()=>{const x=document.createElement("div");x.className="mael-cover-no-image";x.textContent=product.name;return x;};
+      if(product.image){
+        const img=document.createElement("img");img.src=product.image;img.alt=product.name;img.decoding="async";
+        img.addEventListener("error",()=>img.replaceWith(fallback()),{once:true});media.append(img);
+      }else media.append(fallback());
+      const pill=document.createElement("div");pill.className="mael-v26-category";
+      const title=document.createElement("strong");title.textContent=product.category||"MAEL STORE";
+      pill.append(title);
+      if(product.duration||product.delivery){const sub=document.createElement("span");sub.textContent=product.duration||product.delivery;pill.append(sub);}
+      media.append(pill);
+      if(product.soldout||product.discount>0){const badge=document.createElement("span");badge.className="mael-v26-badge";badge.textContent=product.soldout?"Esgotado":"-"+product.discount+"%";media.append(badge);}
       const body=document.createElement("div");body.className="mael-cover-body";
-      const name=document.createElement("h3");name.textContent=product.name;body.append(name);
-      if(product.price){const price=document.createElement("strong");price.textContent=product.price;body.append(price);}
-      const cta=document.createElement("span");cta.className="mael-cover-cta";cta.textContent="Ver produto";body.append(cta);
-      link.append(img,body);card.append(link);stage.append(card);
-      card.addEventListener("click",ev=>{if(i!==active){ev.preventDefault();selectSlide(i);schedule();}});
+      const name=document.createElement("h3");name.textContent=product.name;name.title=product.name;body.append(name);
+      const row=document.createElement("div");row.className="mael-v26-price-row";
+      if(product.price){const price=document.createElement("strong");price.textContent=product.price;row.append(price);}
+      if(product.oldPrice){const old=document.createElement("del");old.textContent=product.oldPrice;row.append(old);}
+      body.append(row);
+      const hint=document.createElement("p");hint.className="mael-v26-hint";hint.textContent="Clique para destacar no centro";body.append(hint);
+      const actions=document.createElement("div");actions.className="mael-v26-actions";
+      if(product.buy&&!product.soldout){
+        const buy=document.createElement("button");buy.type="button";buy.className="mael-cover-cta";buy.textContent="🛒 Comprar";
+        buy.addEventListener("click",ev=>{ev.stopPropagation();if(i===active)nativeAction(product.key,/^comprar(?: agora)?$/i);});actions.append(buy);
+      }else{
+        const link=document.createElement("a");link.className="mael-cover-cta";link.href=product.href;link.textContent=product.soldout?"Ver detalhes":"Ver produto";actions.append(link);
+      }
+      const info=document.createElement("a");info.className="mael-v26-info";info.href=product.href;info.textContent="ⓘ";info.setAttribute("aria-label","Detalhes de "+product.name);actions.append(info);
+      body.append(actions);card.append(media,body);stage.append(card);
+      card.addEventListener("click",ev=>{if(i!==active){ev.preventDefault();selectSlide(i);schedule();}else if(!ev.target.closest("a,button"))location.assign(product.href);});
+      card.addEventListener("keydown",ev=>{if(ev.target===card&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();if(i!==active)selectSlide(i);else location.assign(product.href);}});
     });
     section.append(stage);
     if(slides.length>1){
@@ -670,7 +701,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V25 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V26 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
