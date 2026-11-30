@@ -432,7 +432,7 @@
     return null;
   }
   function eligible(el){
-    return !el.closest("#mael-preview-home,#mael-v21-offers,header,footer,nav,[role='dialog'],dialog,form,[aria-modal='true']");
+    return !el.closest("#mael-preview-home,#mael-v21-offers,#mael-v25-highlights,#mael-v22-delivery,[data-mael-card-extra],header,footer,nav,[role='dialog'],dialog,form,[aria-modal='true']");
   }
   let lastStyledRoute="";
   function styleHeader(header){
