@@ -142,3 +142,15 @@ html[data-mael-store-page="product"] .mael-v20-product-image{display:block;max-w
 html[data-mael-store-page="product"] .mael-v16-buy:not(:disabled):not([aria-disabled="true"]){min-height:44px}
 @media(max-width:600px){#mael-preview-home .glass h1{font-size:clamp(23px,6vw,32px)}#mael-preview-home .glass:has(#mael-coverflow)>.cta{margin-top:14px;max-width:100%}html[data-mael-store-page="product"] .mael-v20-product-image{border-radius:12px}}
 @media(forced-colors:active){#mael-preview-home .glass{color:CanvasText;background:Canvas;border:1px solid CanvasText}#mael-preview-home .glass h1{color:CanvasText}}
+
+/* V21: real discounts from native cards; no simulated sales or cart. */
+#mael-v21-offers{box-sizing:border-box;max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,32px);scroll-margin-top:90px;color:#0b1728}
+#mael-v21-offers h2{margin:0 0 16px;font:750 clamp(22px,2.6vw,30px)/1.25 system-ui,sans-serif}
+#mael-v21-offers .mael-v21-offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+#mael-v21-offers .mael-v21-offer-link{display:flex;flex-direction:column;gap:7px;min-width:0;padding:16px;border:1px solid #dce8f2;border-radius:16px;color:#0b1728;background:#fff;text-decoration:none;box-shadow:0 5px 18px #0b172809}
+#mael-v21-offers h3{margin:0;font:700 15px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+#mael-v21-offers del{color:#64748b;font-size:13px}
+#mael-v21-offers strong{color:#047857;font-size:20px;font-weight:800}
+#mael-v21-offers .mael-v21-offer-action{margin-top:auto;padding:9px;text-align:center;border-radius:9px;color:#fff;background:linear-gradient(105deg,#0369a1,#0f766e,#15803d);font-weight:700}
+#mael-v21-offers .mael-v21-offer-link:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+@media(max-width:600px){#mael-v21-offers .mael-v21-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#mael-v21-offers .mael-v21-offer-link{padding:12px}#mael-v21-offers h3{font-size:13px}}
