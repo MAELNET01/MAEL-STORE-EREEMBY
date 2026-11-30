@@ -31,8 +31,8 @@
 /* V25: reference storefront sections, real native product metadata and actions. */
 (() => {
   "use strict";
-  if (window.__maelThemeV42) return;
-  window.__maelThemeV42 = true;
+  if (window.__maelThemeV43) return;
+  window.__maelThemeV43 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -76,6 +76,7 @@
         <div class="mael-original-overlay" aria-hidden="true"></div><div class="mael-original-glow" aria-hidden="true"></div><div class="mael-original-accent" aria-hidden="true"></div>
         <div class="mael-v31-hero-shell relative w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6"><div class="glass ed-hero-liquid-panel relative w-full max-w-[820px] mx-auto rounded-[24px] sm:rounded-[28px] px-4 sm:px-6 pt-5 pb-4 text-white"><div class="mael-original-heading max-w-2xl mx-auto text-center z-10"><span class="mael-v26-tag ed-hero-pill-glass inline-block text-[11px] font-bold uppercase tracking-widest px-3.5 py-1 rounded-full mb-2 border">MAEL STORE • PRODUTOS DIGITAIS</span><h1 class="text-2xl sm:text-3xl lg:text-[34px] font-bold font-titleFont leading-tight mb-2 tracking-tight text-white drop-shadow-[0_2px_12px_rgba(4,12,22,0.45)]">Explore nosso catálogo digital</h1><p class="mael-v26-subtitle text-white/95 text-xs sm:text-sm mb-3.5 leading-relaxed font-bodyFont max-w-xl mx-auto drop-shadow-[0_1px_6px_rgba(4,12,22,0.4)]">Confira os produtos, preços e condições disponíveis na loja.</p><div class="mael-v26-controls flex items-center justify-center gap-2.5 flex-wrap"><button class="cta px-4 sm:px-5 py-2.5 ed-cta-gradient text-white font-bold font-titleFont text-xs sm:text-sm rounded-xl transition-all duration-300 shadow-lg border border-white/25 flex items-center gap-2 group cursor-pointer" type="button" data-go="products">Explorar Catálogo Completo <span aria-hidden="true">→</span></button><button class="mael-v22-secondary ed-hero-pill-glass px-4 sm:px-5 py-2.5 border text-white font-bold font-titleFont text-xs sm:text-sm rounded-xl hover:bg-white/20 hover:border-white/50 transition-all duration-300 cursor-pointer" type="button" data-go="delivery">Como Funciona a Entrega</button><button class="mael-v22-secondary mael-v25-pause ed-coverflow-control ed-hero-pill-glass inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border hover:bg-white/20 hover:border-white/45 text-xs font-semibold font-titleFont transition-colors cursor-pointer" type="button" data-go="pause" aria-pressed="false">Ⅱ Pausar</button></div></div></div></div>
       </section>`;
+    setupMobileChrome(el);
     el.addEventListener("click",ev=>{
       const b=ev.target.closest("button[data-go]");if(!b)return;
       if(b.dataset.go==="pause"){manualPause=!manualPause;b.setAttribute("aria-pressed",String(manualPause));b.textContent=manualPause?"▶ Retomar":"Ⅱ Pausar";schedule();return;}
@@ -191,7 +192,8 @@
       const merged=feed.map(p=>({...p,image:p.image||images.get(linkKey(p.href))?.image||null}));
       const known=new Set(merged.map(p=>linkKey(p.href)));
       // Prefer images on public native cards to blank slots, never invent assets.
-      return [...merged.filter(p=>p.image),...native.filter(p=>p.image&&!known.has(linkKey(p.href))),...merged.filter(p=>!p.image)].slice(0,8).map(enrich);
+      const products=[...merged,...native.filter(p=>!known.has(linkKey(p.href)))].map(enrich);
+      const withImage=products.filter(p=>p.image);return (withImage.length?withImage:products).slice(0,8);
     }
     return native.slice(0,8).map(enrich);
   }
@@ -787,6 +789,25 @@
     const footer=document.querySelector("footer,[role='contentinfo']");
     if(footer&&!hero.contains(footer))footer.before(section);else (hero.parentElement||document.body).append(section);
   }
+  function setupMobileChrome(hero){
+    const row=hero.querySelector(".mael-v33-main-inner"),nav=row?.querySelector(".mael-nav");
+    if(!row||!nav)return;
+    const actions=document.createElement("div");actions.className="mael-v43-mobile-actions";
+    const cart=document.createElement("button");cart.type="button";cart.className="mael-v43-mobile-cart";cart.setAttribute("aria-label","Carrinho");cart.append(productIcon("cart"));
+    const count=document.createElement("span");count.className="mael-v43-mobile-count";count.hidden=true;cart.append(count);
+    cart.addEventListener("click",()=>{const original=hero.querySelector('[data-native="cart"]');if(original&&!original.hidden)original.click();});
+    const menu=document.createElement("button");menu.type="button";menu.className="mael-v43-menu-toggle";menu.setAttribute("aria-label","Abrir menu");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-controls","mael-v43-nav");
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("aria-hidden","true");const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d","M3 5h18M3 12h18M3 19h18");svg.append(path);menu.append(svg);
+    nav.id="mael-v43-nav";
+    function setOpen(open){nav.classList.toggle("mael-v43-menu-open",open);menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Fechar menu":"Abrir menu");}
+    menu.addEventListener("click",()=>setOpen(menu.getAttribute("aria-expanded")!=="true"));
+    nav.addEventListener("click",ev=>{if(ev.target.closest("button"))setOpen(false);});
+    hero.addEventListener("click",ev=>{if(!nav.contains(ev.target)&&!menu.contains(ev.target))setOpen(false);});
+    hero.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&menu.getAttribute("aria-expanded")==="true"){setOpen(false);menu.focus();}});
+    actions.append(cart,menu);row.append(actions);
+    const account=hero.querySelector('[data-native="account"]');account?.setAttribute("aria-label","Minha conta");
+    const originalCart=hero.querySelector('[data-native="cart"]');originalCart?.setAttribute("aria-label","Carrinho");
+  }
   function renderOriginalChrome(hero){
     const chrome=hero.querySelector(".mael-v33-chrome");
     if(!chrome)return;
@@ -812,6 +833,9 @@
     const raw=(count?.getAttribute("data-cart-count")||count?.textContent||"").trim();
     const badge=chrome.querySelector(".mael-v33-cart-count");
     if(badge){badge.hidden=!/^\d+$/.test(raw);if(!badge.hidden&&badge.textContent!==raw)badge.textContent=raw;}
+    const mobileCart=chrome.querySelector(".mael-v43-mobile-cart"),mobileCount=chrome.querySelector(".mael-v43-mobile-count");
+    if(mobileCart)mobileCart.hidden=!cart;
+    if(mobileCount){mobileCount.hidden=!/^\d+$/.test(raw);if(!mobileCount.hidden&&mobileCount.textContent!==raw)mobileCount.textContent=raw;}
     // Only conceal the native header if all visible commerce controls can be reached.
     // If a native dialog/menu is open, CSS restores the original header.
     const unmapped=native.some(el=>{if(el===account||el===cart||el===orders||el===contact||el.matches('a[href="/"]')||el.querySelector("img"))return false;const label=(el.getAttribute("aria-label")||el.textContent||"").trim();return !!label&&!/^(início|inicio|home|loja|produtos|categorias|menu|buscar|pesquisar)$/i.test(label);});
