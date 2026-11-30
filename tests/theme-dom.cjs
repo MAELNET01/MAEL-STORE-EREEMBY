@@ -28,6 +28,14 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href
  assert.equal(d.querySelector(".mael-v33-cart").hidden,false);
  assert.equal(d.querySelector(".mael-v33-account").hidden,false);
  assert.equal(d.querySelector(".mael-v33-cart-count").hidden,true);
+ const floats=d.querySelector("#mael-v39-floating");
+ assert.ok(floats);
+ assert.equal(floats.querySelector('[data-float="account"]').hidden,false);
+ assert.equal(floats.querySelector('[data-float="cart"]').hidden,false);
+ assert.equal(floats.querySelector('[data-float="whatsapp"]').hidden,true);
+ let cartClicks=0;d.querySelector('header a[href="/cart"]').addEventListener("click",ev=>{ev.preventDefault();cartClicks++;});
+ floats.querySelector('[data-float="cart"]').click();assert.equal(cartClicks,1);
+
  const cat=d.querySelector(".mael-v33-category-button");cat.click();
  assert.equal(cat.getAttribute("aria-expanded"),"true");cat.click();
  assert.equal(cat.getAttribute("aria-expanded"),"false");
@@ -92,6 +100,7 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href
  d.body.click();
  w.history.pushState({},"","/cart");w.dispatchEvent(new w.PopStateEvent("popstate"));
  assert.equal(d.querySelector("#mael-preview-home"),null);
+ assert.equal(d.querySelector("#mael-v39-floating"),null);
  assert.equal(d.querySelector("#mael-v22-delivery"),null);
  assert.equal(d.querySelector("#mael-v25-highlights"),null);
  assert.ok(d.querySelector(".mael-v22-cart"));
