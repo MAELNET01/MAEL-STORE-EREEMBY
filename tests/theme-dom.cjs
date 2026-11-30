@@ -2,7 +2,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {JSDOM}=require("jsdom");
 const source=fs.readFileSync("global.js","utf8");
-const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></header><main><div class="sc-bce61202-0 eqzQsx"><div id="products"><article><a href="/product/12345"><h3>Produto de teste local</h3><img src="https://example.test/image.png"></a><del>R$ 20,00</del><strong>R$ 10,00</strong><button>Comprar</button></article><article><a href="/product/67890"><h3>Outro produto local</h3><img src="https://example.test/image2.png"></a><strong>R$ 15,00</strong></article></div></div></main><footer>Rodape</footer>';
+const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href="/account">Minha Conta</a><a href="/orders">Meus Pedidos</a></header><main><div class="sc-bce61202-0 eqzQsx"><div id="products"><article><a href="/product/12345"><h3>Produto de teste local</h3><img src="https://example.test/image.png"></a><del>R$ 20,00</del><strong>R$ 10,00</strong><button>Comprar</button></article><article><a href="/product/67890"><h3>Outro produto local</h3><img src="https://example.test/image2.png"></a><strong>R$ 15,00</strong></article></div></div></main><footer>Rodape</footer>';
 (async()=>{
  const dom=new JSDOM(fixture,{url:"https://88u23u8ifj.erbystores.com/",runScripts:"outside-only",pretendToBeVisual:true});
  const w=dom.window,d=w.document;
@@ -24,6 +24,17 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
  w.eval(source);
  await new Promise(r=>setTimeout(r,150));
  assert.equal(d.querySelectorAll("#mael-preview-home").length,1);
+ assert.equal(d.querySelectorAll(".mael-v33-top,.mael-v33-main,.mael-v33-tools").length,3);
+ assert.equal(d.querySelector(".mael-v33-cart").hidden,false);
+ assert.equal(d.querySelector(".mael-v33-account").hidden,false);
+ assert.equal(d.querySelector(".mael-v33-cart-count").hidden,true);
+ const cat=d.querySelector(".mael-v33-category-button");cat.click();
+ assert.equal(cat.getAttribute("aria-expanded"),"true");cat.click();
+ assert.equal(cat.getAttribute("aria-expanded"),"false");
+ const input=d.querySelector(".mael-v33-search input");input.value="Outro";
+ input.form.dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
+ assert.equal(d.querySelectorAll("#mael-v32-catalog [data-grid] .mael-v25-card").length,1);
+ input.value="";input.form.dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
  assert.equal(d.querySelectorAll("#mael-coverflow .mael-cover-card").length,2);
  assert.equal(d.querySelectorAll("#mael-coverflow .mael-cover-card[data-active=true]").length,1);
  assert.ok(d.querySelector("#mael-coverflow .mael-v26-price-row strong"));
