@@ -611,3 +611,38 @@ html[data-mael-store-page="product"] :is(.mael-v40-action,.mael-v40-field):focus
  #mael-preview-home .mael-v33-category-button{font-size:10px;padding-inline:6px}
  #mael-preview-home .mael-v33-account{min-width:70px;padding-inline:6px!important}
 }
+
+/* V44 — mobile drawer based on supplied reference, in the native dialog top layer. */
+#mael-v44-drawer:not([open]){display:none!important}
+#mael-v44-drawer{position:fixed;inset:0 auto 0 0;margin:0;padding:0;border:0;box-sizing:border-box;width:min(80vw,400px);max-width:none;height:100%;height:100dvh;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;background:linear-gradient(155deg,#0b1926,#0d2331 65%,#0b2830);color:#cbd5e1;font:500 14px/1.45 Poppins,system-ui,sans-serif;z-index:99999}
+#mael-v44-drawer::backdrop{background:rgba(3,12,23,.64);backdrop-filter:blur(4px)}
+html.mael-v44-menu-open,html.mael-v44-menu-open body{overflow:hidden!important}
+#mael-v44-drawer .mael-v44-content{box-sizing:border-box;padding:22px clamp(16px,6vw,24px) calc(24px + env(safe-area-inset-bottom));min-height:100%}
+#mael-v44-drawer .mael-v44-head{display:flex;align-items:center;gap:10px;padding-bottom:18px;border-bottom:1px solid #294150}
+#mael-v44-drawer .mael-v33-logo{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:8px;background:#081420;border:1px solid #294150;color:#38bdf8;font-weight:800;overflow:hidden}
+#mael-v44-drawer .mael-v33-logo img{width:100%;height:100%;object-fit:contain}
+#mael-v44-drawer .mael-v44-brand{color:#fff;font-size:16px;font-weight:800;white-space:nowrap;flex:1;letter-spacing:-.025em}
+#mael-v44-drawer .mael-v44-brand span{color:#38bdf8;background:linear-gradient(90deg,#38bdf8,#34d399);background-clip:text;-webkit-text-fill-color:transparent}
+#mael-v44-drawer button,#mael-v44-drawer a{box-sizing:border-box;font:inherit;cursor:pointer;text-decoration:none}
+#mael-v44-drawer .mael-v44-close{flex:0 0 32px;height:36px;color:#cbd5e1;background:transparent;border:0;font:300 32px/1 system-ui}
+#mael-v44-drawer .mael-v44-navigation{display:flex;flex-direction:column;gap:4px;padding:24px 0 30px;border-bottom:1px solid #294150}
+#mael-v44-drawer .mael-v44-nav-item{display:block;width:100%;min-height:44px;padding:11px 16px;border:0;border-radius:12px;color:#cbd5e1;background:transparent;text-align:left;font-weight:650}
+#mael-v44-drawer .mael-v44-nav-item.mael-v44-current{background:linear-gradient(105deg,#0369a1,#0f766e 60%,#15803d);color:#fff}
+#mael-v44-drawer .mael-v44-categories{padding:18px 0 24px;border-bottom:1px solid #294150;display:flex;flex-direction:column;gap:4px}
+#mael-v44-drawer .mael-v44-categories h2{margin:0 8px 8px;color:#38bdf8;font:750 11px/1.4 Poppins,system-ui,sans-serif;letter-spacing:.13em}
+#mael-v44-drawer .mael-v44-category{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:10px 12px;border:0;border-radius:12px;background:transparent;color:#cbd5e1;text-align:left;font-size:12px;font-weight:650}
+#mael-v44-drawer .mael-v44-category svg{flex:0 0 19px;width:19px;height:19px;color:#38bdf8}
+#mael-v44-drawer .mael-v44-category-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mael-v44-drawer .mael-v44-all{background:white;color:#0b1728}
+#mael-v44-drawer .mael-v44-all svg{color:#0369a1}
+#mael-v44-drawer .mael-v44-count{flex:none;padding:3px 8px;border-radius:20px;background:#142d40;color:#fff;font-size:10px;font-weight:700}
+#mael-v44-drawer .mael-v44-all .mael-v44-count{background:linear-gradient(90deg,#0369a1,#15803d)}
+#mael-v44-drawer .mael-v44-footer{padding-top:24px}
+#mael-v44-drawer .mael-v44-support{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #35505d;border-radius:12px;background:#ffffff12;color:white;padding:12px 14px;font-weight:650;font-size:12px;text-align:left}
+#mael-v44-drawer .mael-v44-support svg{width:20px;height:20px;flex:none;color:#34d399}
+#mael-v44-drawer .mael-v44-footer p{margin:12px 0 0;font-size:11px;color:#94a3b8;text-align:center}
+#mael-v44-drawer :is(button,a):focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+#mael-v44-drawer[open]{animation:mael-v44-enter .22s ease-out}
+@keyframes mael-v44-enter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#mael-v44-drawer[open]{animation:none}}
+@media(min-width:768px){#mael-v44-drawer{display:none!important}}
