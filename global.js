@@ -31,8 +31,8 @@
 /* V25: reference storefront sections, real native product metadata and actions. */
 (() => {
   "use strict";
-  if (window.__maelThemeV39) return;
-  window.__maelThemeV39 = true;
+  if (window.__maelThemeV40) return;
+  window.__maelThemeV40 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -318,9 +318,10 @@
     nativeMarked.add(el);
   }
   function resetNative(){
+    clearDetailExtras();
     clearUnifiedCards();
     for(const el of nativeMarked){
-      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19|20|21|22|23|25)-/.test(cls))el.classList.remove(cls);
+      for(const cls of [...el.classList])if(/^mael-v(?:16|17|18|19|20|21|22|23|25|40)-/.test(cls))el.classList.remove(cls);
     }
     for(const el of document.querySelectorAll("[data-mael-card-extra]"))el.remove();
     nativeMarked.clear();
@@ -628,6 +629,83 @@
     if(buy&&!cart&&!stock)addAction("Comprar","cart",()=>action(/^comprar(?: agora)?$/i));
     extra.append(badges,tray);card.append(extra);
   }
+  // Product detail: enhance existing nodes, preserving all forms, variants and checkout handlers.
+  function clearDetailExtras(){
+    document.querySelectorAll("[data-mael-detail-extra]").forEach(el=>el.remove());
+  }
+  function styleProductDetail(){
+    const main=document.querySelector("main,[role='main']");
+    if(!main)return;
+    mark(main,"mael-v16-detail");mark(main,"mael-v40-detail");
+    const allowed=el=>!el.closest("header,footer,nav,dialog,[role='dialog'],[aria-modal='true'],[data-mael-detail-extra],[data-mael-v36-mirror],.mael-v25-card,[data-related-products],[data-recommendations]");
+    const title=[...main.querySelectorAll("h1,[itemprop='name'],[data-product-name]")].find(allowed);
+    const isPurchase=el=>/^(comprar(?: agora)?|adicionar ao carrinho|compra expressa|buy now|add to cart)$/i.test(nativeControlLabel(el));
+    const controls=scope=>[...scope.querySelectorAll("button,a[href],[role='button']")].filter(el=>allowed(el)&&isPurchase(el));
+    let area=title?.closest("[data-product-detail],[data-product-details],[itemtype*='schema.org/Product']");
+    if(!area||!main.contains(area)){
+      area=main;
+      for(let n=title?.parentElement;n&&main.contains(n);n=n.parentElement){
+        if(controls(n).length&&n.querySelector("img,[data-product-image]")){area=n;break;}
+        if(n===main)break;
+      }
+    }
+    mark(area,"mael-v40-area");mark(title,"mael-v17-detail-title");mark(title,"mael-v40-title");
+    const descriptions=[...main.querySelectorAll("[itemprop='description'],[data-product-description],[id='description'],[id='descricao'],[data-testid='product-description']")].filter(allowed);
+    for(const el of descriptions){mark(el,"mael-v20-description");mark(el,"mael-v40-description");}
+    const imageNodes=[...area.querySelectorAll("[itemprop='image'] img,[data-product-image] img,[data-product-gallery] img,img[itemprop='image'],img[data-product-image]")].filter(allowed);
+    if(!imageNodes.length&&title){
+      const candidate=[...area.querySelectorAll("img")].find(el=>allowed(el)&&imageFor(el)&&!el.closest("a[href*='/product/'],a[href*='/produto/']"));
+      if(candidate)imageNodes.push(candidate);
+    }
+    const images=[...new Set(imageNodes)];
+    for(const img of images){mark(img,"mael-v20-product-image");mark(img,"mael-v40-image");}
+    const gallery=images[0]?.closest("[data-product-gallery],[data-image-gallery],[data-product-media]");
+    if(gallery)mark(gallery,"mael-v40-gallery");
+    const primary=images[0];
+    if(primary)mark(primary,"mael-v40-primary-image");
+    const buys=controls(area);
+    if(!buys.length&&area!==main)buys.push(...controls(main));
+    for(const el of buys){
+      mark(el,"mael-v16-buy");mark(el,"mael-v40-action");
+      mark(el,/adicionar ao carrinho/i.test(nativeControlLabel(el))?"mael-v40-cart":"mael-v40-buy");
+      const form=el.closest("form");
+      if(form&&main.contains(form))mark(form,"mael-v40-form");
+    }
+    for(const el of area.querySelectorAll("select,input:not([type='hidden']),textarea"))if(allowed(el))mark(el,"mael-v40-field");
+    // Prefer explicitly marked pricing. Do not guess which variant or payment method is current.
+    const prices=sourceNodes(area,"span,strong,b,p,div,del,s,[data-price],[data-current-price],[itemprop='price']").filter(el=>allowed(el)&&money(el)!==null&&!Array.from(el.children).some(ch=>money(ch)===money(el)));
+    for(const el of prices){mark(el,crossedPrice(el,area)?"mael-v40-old-price":"mael-v40-price");}
+    for(const el of area.querySelectorAll("[data-stock-status],[data-product-stock],[itemprop='availability'],span,p,strong")){
+      if(!allowed(el))continue;
+      const value=el.textContent.trim();
+      if(/^(esgotado|indisponível|sem estoque|disponível|em estoque)$/i.test(value)){
+        mark(el,"mael-v40-stock");el.classList.toggle("mael-v40-unavailable",/^(esgotado|indisponível|sem estoque)$/i.test(value));
+      }
+    }
+    // Add an exact discount only if current and crossed-out prices are unambiguous.
+    const offer=offerPrices(area);
+    const price=offer&&prices.find(el=>!crossedPrice(el,area)&&money(el)===offer.now);
+    let badge=main.querySelector("[data-mael-detail-extra='discount']");
+    if(price&&price.parentElement&&!price.closest("a,button,[role='button']")){
+      const value="-"+Math.round((offer.old-offer.now)*100/offer.old)+"%";
+      if(!badge){badge=document.createElement("span");badge.dataset.maelDetailExtra="discount";badge.className="mael-v40-discount";}
+      if(badge.textContent!==value)badge.textContent=value;
+      if(price.nextElementSibling!==badge)price.after(badge);
+    }else badge?.remove();
+    // Apply two-column layout only to an identified gallery and sibling product-information block.
+    // Never rearrange the native DOM or reconstruct purchase forms.
+    if(primary&&title){
+      let row=primary.parentElement;
+      while(row&&area.contains(row)&&!row.contains(title))row=row.parentElement;
+      if(row&&row!==main&&row.children.length===2){
+        const media=[...row.children].find(el=>el.contains(primary)&&!el.contains(title));
+        const info=[...row.children].find(el=>el.contains(title)&&!el.contains(primary));
+        if(media&&info&&buys.some(el=>info.contains(el))&&!media.querySelector("input,select,form")){
+          mark(row,"mael-v40-layout");mark(media,"mael-v40-media-col");mark(info,"mael-v40-info-col");
+        }
+      }
+    }
+  }
   function styleNative(){
     const route=classifyRoute();
     if(route!==lastStyledRoute){resetNative();lastStyledRoute=route;}
@@ -640,28 +718,7 @@
     styleHeader(header);
     if(route==="cart"){const main=document.querySelector("main,[role='main']");if(main)mark(main,"mael-v22-cart");return;}
     if(header)for(const input of header.querySelectorAll("input[type='search'],input[placeholder*='pesquisar' i],input[placeholder*='buscar' i]"))mark(input,"mael-v16-search");
-    if(route==="product"){
-      const main=document.querySelector("main,[role='main']");
-      if(main){
-        mark(main,"mael-v16-detail");
-        for(const h of main.querySelectorAll("h1,h2"))if(eligible(h))mark(h,"mael-v17-detail-title");
-        for(const el of main.querySelectorAll("span,strong,b,p"))if(eligible(el)&&el.children.length===0&&/^R\$\s*[\d.]+,\d{2}$/.test(el.textContent.trim()))mark(el,"mael-v16-price");
-        // Identify only existing product description and gallery hooks.
-        for(const el of main.querySelectorAll("[itemprop='description'],[data-product-description]"))if(eligible(el))mark(el,"mael-v20-description");
-        for(const el of main.querySelectorAll("[itemprop='image'],[data-product-image]")){
-          if(!eligible(el))continue;
-          const img=el.matches("img")?el:el.querySelector("img");
-          if(img)mark(img,"mael-v20-product-image");
-        }
-        // Keep form structure, validation and click handlers unchanged.
-        // Apply styles only to explicitly identified purchase controls.
-        for(const el of main.querySelectorAll("button,a[href],[role='button']")){
-          if(el.closest("dialog,[role='dialog'],[aria-modal='true'],nav,header,footer"))continue;
-          if(/^(comprar(?: agora)?|adicionar ao carrinho)$/i.test(el.textContent.trim())&&!el.matches(":disabled,[aria-disabled='true']"))mark(el,"mael-v16-buy");
-        }
-      }
-      return;
-    }
+    if(route==="product"){styleProductDetail();return;}
     const area=document.querySelector("main,[role='main']")||document.body;
     const candidates=[...area.querySelectorAll("a[href]")].filter(a=>eligible(a)&&nativeHref(a));
     const cards=new Map();
@@ -955,7 +1012,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V39 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V40 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
