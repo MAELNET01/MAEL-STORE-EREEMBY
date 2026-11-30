@@ -1,9 +1,11 @@
 name: Validar tema MAEL
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-    paths: ['global.js', 'global.css', '.github/workflows/theme-validation.yml']
+    paths: ['global.js', 'global.css', '.github/workflows/theme-validation.yml', 'tests/**']
 permissions:
   contents: read
 jobs:
@@ -34,3 +36,7 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts postcss
           node -e "require('postcss').parse(require('fs').readFileSync('global.css','utf8')); console.log('CSS valido')"
+      - name: Testar comportamento em DOM simulado
+        run: |
+          npm install --no-save --ignore-scripts jsdom@26
+          node tests/theme-dom.cjs
