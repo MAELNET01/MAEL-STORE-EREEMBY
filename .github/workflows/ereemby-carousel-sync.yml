@@ -50,6 +50,20 @@ jobs:
           if not (home_ids or home_slugs or home_names): raise SystemExit("Nao foi possivel identificar categorias da Home com seguranca.")
           candidates={}
           counts=Counter()
+          public_categories={}
+          category_products={}
+          def category_record(cat):
+              cid=cat.get("id")
+              name=cat.get("name") or cat.get("nome")
+              if not isinstance(cid,(str,int)) or not re.fullmatch(r"[0-9]{5,40}",str(cid)):return None
+              if not isinstance(name,str) or not name.strip() or key in name:return None
+              if any(cat.get(k) is True for k in ("is_private","private","hidden","is_hidden")) or cat.get("status") is False or cat.get("active") is False:return None
+              return {"name":name.strip()[:160],"href":"/category/"+str(cid)}
+          for cat in cats:
+              if not isinstance(cat,dict):continue
+              record=category_record(cat)
+              if record:public_categories[str(cat["id"])]=record
+
           def safe_image(value):
               if not isinstance(value,str) or not value.strip():return None
               raw=value.strip()
@@ -67,6 +81,18 @@ jobs:
                   counts["categorias_catalogo"]+=1
                   if not (str(cat.get("id")) in home_ids or cat.get("slug") in home_slugs or cat.get("name") in home_names):counts["categoria_fora_home"]+=1;continue
                   if cat.get("is_private") is True or cat.get("private") is True or cat.get("status") is False:counts["categoria_oculta"]+=1;continue
+                  cid=str(cat.get("id"))
+                  record=category_record(cat)
+                  if not record:
+                      public_categories.pop(cid,None)
+                      continue
+                  public_categories[cid]=record
+                  ids=category_products.setdefault(cid,set())
+                  for product in cat.get("products") or []:
+                      if not isinstance(product,dict) or product.get("status") is not True:continue
+                      if any(product.get(k) is True for k in ("is_private","private","hidden","is_hidden")):continue
+                      pid=product.get("id")
+                      if isinstance(pid,(str,int)) and re.fullmatch(r"[0-9]{5,40}",str(pid)):ids.add(str(pid))
                   if "teste" in str(cat.get("slug","")).lower():counts["categoria_teste"]+=1;continue
                   for p in cat.get("products") or []:
                       if not isinstance(p,dict):continue
@@ -112,12 +138,18 @@ jobs:
               else:
                   counts["detalhe_sem_imagem_publica"]+=1
                   counts["tipo_detalhe_imagem_"+type(detail.get("image")).__name__]+=1
+          categories=[]
+          for cid,record in public_categories.items():
+              # Count only products seen in the complete paginated public catalog.
+              if cid in category_products:record["count"]=len(category_products[cid])
+              categories.append(record)
+          print("Categorias publicas:",len(categories))
           products=[x[1] for x in sorted(candidates.values(),key=lambda x:(not bool(x[1]["image"]),not x[0]))[:8]]
           print("Slides com imagem real:",sum(bool(p["image"]) for p in products))
           print("Contagem por filtro:",dict(counts))
           print("Produtos elegiveis:",len(candidates),"slides:",len(products))
           with open("carousel-products.json","w",encoding="utf-8") as f:
-              json.dump({"updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"products":products},f,ensure_ascii=False,indent=2)
+              json.dump({"updated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"products":products,"categories":categories},f,ensure_ascii=False,indent=2)
               f.write("\n")
           PY
       - name: Publicar somente o feed
