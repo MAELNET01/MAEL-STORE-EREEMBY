@@ -214,3 +214,15 @@ html[data-mael-store-page] .mael-v16-product-grid{grid-template-columns:repeat(2
 @media(min-width:1024px){html[data-mael-store-page] .mael-v16-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:32px!important}}
 @media(max-width:639px){html[data-mael-store-page] .mael-v23-product .mael-v23-media-wrap,html[data-mael-store-page] .mael-v23-product img.mael-v23-media{padding:16px}html[data-mael-store-page] .mael-v23-product .mael-v23-title{font-size:15px!important;line-height:1.3!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:10px 8px 4px}html[data-mael-store-page] .mael-v23-product .mael-v23-description{font-size:11.5px}html[data-mael-store-page] .mael-v23-product .mael-v23-badges{padding:10px}html[data-mael-store-page] .mael-v23-product .mael-v23-tray{display:none}html[data-mael-store-page] .mael-v16-product-grid{gap:12px!important}}
 @media(prefers-reduced-motion:reduce){html[data-mael-store-page] .mael-v23-product :is(.mael-v23-image,.mael-v23-tray,.mael-v23-buy,.mael-v23-detail){transition:none!important}html[data-mael-store-page] .mael-v23-product:hover .mael-v23-image{transform:none!important}}
+
+/* V24 — image hotfix. Avoid forcing the height of native image wrappers;
+   native thumbnails keep their intrinsic proportions and loading behavior. */
+html[data-mael-store-page] .mael-v23-product .mael-v23-media-wrap{
+  display:block;position:relative;width:100%;height:auto;min-height:0;aspect-ratio:1/1;padding:0!important;overflow:hidden;
+}
+html[data-mael-store-page] .mael-v23-product .mael-v23-media-wrap .mael-v23-image{
+  width:100%;height:auto;max-height:100%;aspect-ratio:1/1;object-fit:contain;padding:0!important;
+}
+html[data-mael-store-page] .mael-v23-product img.mael-v23-media{
+  display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;padding:0!important;
+}
