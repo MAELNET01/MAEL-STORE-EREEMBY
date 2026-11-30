@@ -31,10 +31,9 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href
  const cat=d.querySelector(".mael-v33-category-button");cat.click();
  assert.equal(cat.getAttribute("aria-expanded"),"true");cat.click();
  assert.equal(cat.getAttribute("aria-expanded"),"false");
- const input=d.querySelector(".mael-v33-search input");input.value="Outro";
- input.form.dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
- assert.equal(d.querySelectorAll("#mael-v32-catalog [data-grid] .mael-v25-card").length,1);
- input.value="";input.form.dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
+ assert.equal(d.querySelector("#mael-v32-catalog"),null);
+ assert.equal(d.documentElement.hasAttribute("data-mael-v32-catalog"),false);
+ assert.equal(d.querySelectorAll(".mael-v32-replaced").length,0);
  assert.equal(d.querySelectorAll("#mael-coverflow .mael-cover-card").length,2);
  assert.equal(d.querySelectorAll("#mael-coverflow .mael-cover-card[data-active=true]").length,1);
  assert.ok(d.querySelector("#mael-coverflow .mael-v26-price-row strong"));
