@@ -31,8 +31,8 @@
 /* V25: reference storefront sections, real native product metadata and actions. */
 (() => {
   "use strict";
-  if (window.__maelThemeV26) return;
-  window.__maelThemeV26 = true;
+  if (window.__maelThemeV28) return;
+  window.__maelThemeV28 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -71,6 +71,14 @@
         </svg>
         <div class="glass"><span class="mael-v26-tag">MAEL STORE • PRODUTOS DIGITAIS</span><h1>Explore nosso catálogo digital</h1><p class="mael-v26-subtitle">Confira os produtos, preços e condições disponíveis na loja.</p><div class="mael-v26-controls"><button class="cta" type="button" data-go="products">Explorar Catálogo Completo <span aria-hidden="true">→</span></button><button class="mael-v22-secondary" type="button" data-go="delivery">Como Funciona a Entrega</button><button class="mael-v22-secondary mael-v25-pause" type="button" data-go="pause" aria-pressed="false">Ⅱ Pausar</button></div></div>
       </section>`;
+    const hero=el.querySelector(".hero");
+    const artwork=document.createElement("img");
+    artwork.className="mael-v28-artwork";artwork.alt="";artwork.setAttribute("aria-hidden","true");
+    artwork.width=1376;artwork.height=768;artwork.loading="eager";artwork.decoding="async";
+    artwork.addEventListener("load",()=>hero.classList.add("mael-v28-has-art"),{once:true});
+    artwork.addEventListener("error",()=>artwork.remove(),{once:true});
+    artwork.srcset="https://maelnet01.github.io/MAEL-STORE-EREEMBY/assets/hero-vault-hd-mobile.jpg 768w, https://maelnet01.github.io/MAEL-STORE-EREEMBY/assets/hero-vault-hd-bg.jpg 1376w";
+    artwork.sizes="100vw";artwork.src="https://maelnet01.github.io/MAEL-STORE-EREEMBY/assets/hero-vault-hd-bg.jpg";hero.prepend(artwork);
     el.addEventListener("click",ev=>{
       const b=ev.target.closest("button[data-go]");if(!b)return;
       if(b.dataset.go==="pause"){manualPause=!manualPause;b.setAttribute("aria-pressed",String(manualPause));b.textContent=manualPause?"▶ Retomar":"Ⅱ Pausar";schedule();return;}
@@ -208,8 +216,8 @@
       const dist=Math.abs(offset),sign=Math.sign(offset);
       card.style.setProperty("--cf-x",(sign*(dist===1?63:dist===2?114:135))+"%");
       card.style.setProperty("--cf-scale",dist===0?"1":dist===1?".84":dist===2?".69":".54");
-      card.style.setProperty("--cf-y",(sign*(dist===1?-18:-26))+"deg");
-      card.style.zIndex=String(30-10*Math.min(dist,3));
+      card.style.setProperty("--cf-y",(sign*(dist===1?-18:dist===2?-26:-28))+"deg");
+      card.style.zIndex=String(dist===0?30:dist===1?20:dist===2?10:5);
       card.dataset.distance=String(Math.min(dist,3));
       card.dataset.active=String(dist===0);
       card.setAttribute("aria-hidden",dist>2?"true":"false");
@@ -701,7 +709,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V26 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V28 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
