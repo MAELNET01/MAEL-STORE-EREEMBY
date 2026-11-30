@@ -31,8 +31,8 @@
 /* V25: reference storefront sections, real native product metadata and actions. */
 (() => {
   "use strict";
-  if (window.__maelThemeV37) return;
-  window.__maelThemeV37 = true;
+  if (window.__maelThemeV38) return;
+  window.__maelThemeV38 = true;
   const root=document.documentElement;
   const isPreview=()=>location.hostname==="88u23u8ifj.erbystores.com" &&
     location.pathname==="/";
@@ -383,7 +383,7 @@
     const title=nativeNodes("h2,h3,h4,[data-product-name]")[0];
     const image=nativeNodes("img")[0];
     const name=cardName(card,links,image);
-    if(!name||/\[teste\]|mael-teste/i.test(name))return null;
+    if(!name)return null; // Test products also receive the same visual component.
     const read=sel=>nativeNodes(sel).map(el=>el.textContent.trim()).find(t=>t&&t.length<=160)||"";
     const prices=displayedPrices(card);
     const offer=offerPrices(card);
@@ -491,7 +491,7 @@
     const items=new Map();
     for(const card of document.querySelectorAll(".mael-v16-product-card")){
       const p=cardRecord(card);
-      if(p&&!items.has(p.key))items.set(p.key,p);
+      if(p&&!/\[teste\]|mael-teste/i.test(p.name)&&!items.has(p.key))items.set(p.key,p);
     }
     const records=[...items.values()];
     const offers=records.filter(p=>p.old&&p.current&&p.old>p.current&&!p.soldout).slice(0,4);
@@ -919,7 +919,7 @@
         const badge=document.getElementById("mael-theme-test");
         if(!badge)return;
         const nativeLinks=[...document.querySelectorAll("a[href]")].filter(a=>!a.closest("#mael-preview-home")&&/\/(product|produto|products|produtos)\//i.test(a.getAttribute("href")||"")).length;
-        badge.textContent="V37 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
+        badge.textContent="V38 | Ofertas: "+document.querySelectorAll(".mael-v18-offer").length+" | Imagens: "+collectProducts().filter(p=>p.image).length+" | Cards: "+document.querySelectorAll(".mael-v16-product-card").length+" | Categorias: "+document.querySelectorAll(".mael-v16-category-card").length+" | "+feedState+" | Links produtos: "+nativeLinks+" | Carrossel: "+collectProducts().length+" | Home: "+(document.querySelector(".sc-bce61202-0")?"OK":"alternativa");
       };
       setTimeout(report,2500);setTimeout(report,8000);
     }
