@@ -43,6 +43,10 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href
  next.click();assert.equal(d.querySelector("#mael-coverflow .mael-cover-card[data-active=true] h3").textContent,"Produto de teste local");
  assert.equal(d.querySelectorAll(".mael-v16-product-card").length,2);
  assert.equal(d.querySelectorAll(".mael-v23-product").length,2);
+ assert.equal(d.querySelectorAll("#products [data-mael-v36-mirror] .mael-v36-unified").length,2);
+ assert.equal(d.querySelectorAll("#products .mael-v36-source").length,2);
+ assert.ok(d.querySelector("#products [data-mael-v36-mirror] .mael-v36-info svg circle"));
+ assert.ok(d.querySelector("#mael-v25-highlights .mael-v36-info svg circle"));
  assert.equal(d.querySelector(".mael-v23-discount").textContent,"-50%");
  assert.equal(d.querySelectorAll(".mael-v23-tray").length,2);
  assert.equal(d.querySelectorAll("#mael-v21-offers .mael-v21-offer-link").length,1);
@@ -58,8 +62,8 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href
  secondImage.click();assert.equal(featured[0].classList.contains("mael-card-open"),false);
  assert.equal(featured[1].classList.contains("mael-card-open"),true);
  d.body.click();assert.equal(d.querySelectorAll(".mael-card-open").length,0);
- const nativeImage=d.querySelector("#products article img");nativeImage.click();
- assert.equal(d.querySelector("#products article").classList.contains("mael-card-open"),true);
+ const nativeImage=d.querySelector("#products [data-mael-v36-mirror] .mael-v25-image-link");nativeImage.click();
+ assert.equal(nativeImage.closest(".mael-v36-unified").classList.contains("mael-card-open"),true);
  d.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));assert.equal(d.querySelectorAll(".mael-card-open").length,0);
  firstImage.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));assert.equal(featured[0].classList.contains("mael-card-open"),true);
  firstImage.click();assert.equal(featured[0].classList.contains("mael-card-open"),false);
@@ -79,6 +83,7 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href
  assert.equal(d.documentElement.hasAttribute("data-mael-store-page"),false);
  assert.equal(d.querySelector(".mael-v22-cart"),null);
  assert.equal(d.querySelector("#products article button"),button);
+ assert.equal(d.querySelectorAll("[data-mael-v36-mirror],.mael-v36-source").length,0);
  console.log("OK: Home, cards, oferta real, atualizacao de preco, FAQ, carrinho, checkout isolado e evento nativo");
  }finally{
    // Stop DOM observers before closing: jsdom close mutates the document.
