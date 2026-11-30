@@ -154,3 +154,22 @@ html[data-mael-store-page="product"] .mael-v16-buy:not(:disabled):not([aria-disa
 #mael-v21-offers .mael-v21-offer-action{margin-top:auto;padding:9px;text-align:center;border-radius:9px;color:#fff;background:linear-gradient(105deg,#0369a1,#0f766e,#15803d);font-weight:700}
 #mael-v21-offers .mael-v21-offer-link:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 @media(max-width:600px){#mael-v21-offers .mael-v21-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#mael-v21-offers .mael-v21-offer-link{padding:12px}#mael-v21-offers h3{font-size:13px}}
+
+/* V22 — consolidated final visual layer; native cart remains intact. */
+html[data-mael-store-page] .mael-v16-header,html[data-mael-store-page] .mael-v16-footer,
+html[data-mael-store-page] :is(.mael-v16-product-card,.mael-v16-category-card,.mael-v16-detail,.mael-v22-cart){font-family:"DM Sans",system-ui,sans-serif}
+#mael-preview-home .glass h1,#mael-v21-offers h2,#mael-v22-delivery h2{font-family:Poppins,system-ui,sans-serif}
+#mael-preview-home .mael-v22-secondary{margin:14px 0 0 8px;padding:12px 16px;border:1px solid #ffffff66;border-radius:12px;color:#fff;background:#ffffff16;font:700 13px system-ui}
+#mael-preview-home .mael-v22-secondary:hover{background:#ffffff29}
+#mael-coverflow .mael-cover-no-image{flex:1;display:grid;place-items:center;min-height:0;padding:16px;background:linear-gradient(145deg,#0b1728,#0f766e);color:white;text-align:center;font-weight:700;overflow:hidden}
+#mael-v22-delivery{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding:32px clamp(14px,3vw,32px);color:#0b1728;scroll-margin-top:90px}
+#mael-v22-delivery h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 18px}
+#mael-v22-delivery .mael-v22-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:28px}
+#mael-v22-delivery article,#mael-v22-delivery details{background:white;border:1px solid #dce8f2;border-radius:14px;padding:16px}
+#mael-v22-delivery h3{font-size:16px;margin:0 0 8px}
+#mael-v22-delivery p{color:#475e73;line-height:1.6;margin:0}
+#mael-v22-delivery details{margin:8px 0}
+#mael-v22-delivery summary{cursor:pointer;font-weight:700}
+#mael-v22-delivery details[open] p{margin-top:10px}
+html[data-mael-store-page="cart"] .mael-v22-cart{box-sizing:border-box;max-width:1320px;width:100%;margin-inline:auto}
+@media(max-width:600px){#mael-v22-delivery .mael-v22-steps{grid-template-columns:1fr;gap:10px}#mael-preview-home .mael-v22-secondary{margin:10px 0 0;max-width:100%}}
