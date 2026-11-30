@@ -109,6 +109,30 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a><a href
  assert.equal(d.querySelector(".mael-v22-cart"),null);
  assert.equal(d.querySelector("#products article button"),button);
  assert.equal(d.querySelectorAll("[data-mael-v36-mirror],.mael-v36-source").length,0);
+ const main=d.querySelector("main");
+ main.innerHTML='<section data-product-detail><div class="product-row"><div data-product-gallery><img data-product-image src="https://example.test/product.png"></div><div><h1>Produto real</h1><del>R$ 40,00</del><strong data-current-price>R$ 30,00</strong><span data-stock-status>Disponível</span><form><select><option>30 dias</option></select><button type="button">Comprar</button><button type="button" aria-label="Adicionar ao carrinho"></button></form></div></div><div data-product-description>Descrição real</div></section>';
+ const purchase=main.querySelector("form button"),variant=main.querySelector("select");let purchases=0;
+ purchase.addEventListener("click",()=>purchases++);
+ w.history.pushState({},"","/product/example");w.dispatchEvent(new w.PopStateEvent("popstate"));
+ assert.ok(main.classList.contains("mael-v40-detail"));
+ assert.ok(main.querySelector(".mael-v40-layout"));
+ assert.ok(main.querySelector(".mael-v40-title"));
+ assert.ok(main.querySelector(".mael-v40-gallery"));
+ assert.ok(main.querySelector(".mael-v40-description"));
+ assert.ok(main.querySelector(".mael-v40-old-price"));
+ assert.equal(main.querySelector(".mael-v40-discount").textContent,"-25%");
+ assert.ok(main.querySelector(".mael-v40-stock"));
+ assert.ok(main.querySelector(".mael-v40-cart"));
+ assert.equal(main.querySelector(".mael-v40-buy"),purchase);
+ assert.equal(main.querySelector(".mael-v40-field"),variant);
+ purchase.click();assert.equal(purchases,1);
+ main.querySelector("[data-current-price]").textContent="R$ 40,00";
+ await new Promise(r=>setTimeout(r,160));
+ assert.equal(main.querySelector(".mael-v40-discount"),null);
+ w.history.pushState({},"","/checkout");w.dispatchEvent(new w.PopStateEvent("popstate"));
+ assert.equal(main.querySelector(".mael-v40-buy"),null);
+ assert.equal(main.querySelector("form button"),purchase);
+ assert.equal(main.querySelector("select"),variant);
  console.log("OK: Home, cards, oferta real, atualizacao de preco, FAQ, carrinho, checkout isolado e evento nativo");
  }finally{
    // Stop DOM observers before closing: jsdom close mutates the document.
