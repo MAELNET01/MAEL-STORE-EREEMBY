@@ -30,6 +30,9 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
  assert.equal(d.querySelectorAll(".mael-v23-tray").length,2);
  assert.equal(d.querySelectorAll("#mael-v21-offers .mael-v21-offer-link").length,1);
  assert.ok(d.querySelector("#mael-v22-delivery"));
+ assert.equal(d.querySelectorAll("#mael-v25-highlights .mael-v25-card").length,2);
+ assert.ok(d.querySelector("#mael-v21-offers .mael-v25-image-link img"));
+ assert.equal(d.querySelector("#mael-v21-offers .mael-v25-discount").textContent,"-50%");
  button.click();assert.equal(clicked,1);
  [...d.querySelectorAll(".mael-v23-tray button")].find(b=>b.textContent.includes("Comprar")).click();assert.equal(clicked,2);
  d.querySelector("article strong").textContent="R$ 25,00";
@@ -38,6 +41,7 @@ const fixture='<header><a href="/">Inicio</a><a href="/cart">Carrinho</a></heade
  w.history.pushState({},"","/cart");w.dispatchEvent(new w.PopStateEvent("popstate"));
  assert.equal(d.querySelector("#mael-preview-home"),null);
  assert.equal(d.querySelector("#mael-v22-delivery"),null);
+ assert.equal(d.querySelector("#mael-v25-highlights"),null);
  assert.ok(d.querySelector(".mael-v22-cart"));
  w.history.pushState({},"","/checkout");w.dispatchEvent(new w.PopStateEvent("popstate"));
  assert.equal(d.documentElement.hasAttribute("data-mael-store-page"),false);
